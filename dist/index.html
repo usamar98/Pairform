@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#141615">
-  <meta name="description" content="Compare public Hyperliquid trading wallets, explore their performance on the same starting balance, and save wallets to your watchlist.">
-  <title>Pairform — Hyperliquid wallet research</title>
+  <meta name="description" content="Explore Hyperliquid vaults, compare capital and returns, and follow perpetual markets and HyperEVM blocks. Issue fixed-supply ERC-20 tokens with Pairform Token Studio.">
+  <title>Pairform — Hyperliquid Vault Analytics &amp; Token Studio</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/dm-sans.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -22,18 +22,18 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar"><div class="shell top-inner">
     <a class="brand" href="#overview" aria-label="Pairform overview"><img src="mark.svg" alt="" width="36" height="36">Pairform</a>
-    <nav aria-label="Main navigation"><a href="#overview">Overview</a><a href="#compare">Compare</a><a href="#watchlist">Watchlist <span id="nav-count">0</span></a></nav>
+    <nav aria-label="Main navigation"><a href="#overview">Home</a><a href="https://pairform-dapp.vercel.app/#vaults">Vaults</a><a href="#watchlist" title="Previews saved in this browser">Saved <span id="nav-count">0</span></a></nav>
     <button class="top-help" type="button" data-action="method"><span aria-hidden="true">?</span> How it works</button>
   </div></header>
   <main id="main" class="shell" tabindex="-1"></main>
-  <noscript>Enable JavaScript to compare wallet histories. The data comes from Hyperliquid’s public portfolio API.</noscript>
-  <footer><div class="shell foot"><a class="brand small" href="#overview"><img src="mark.svg" alt="" width="26" height="26">Pairform</a><span>Public wallet research on Hyperliquid</span><button type="button" class="text-btn" data-action="method">Data &amp; methodology</button></div></footer>
-  <dialog id="method"><div class="dialog-head"><span class="kicker">Research notes</span><button type="button" class="icon-button" data-action="close" aria-label="Close methodology">×</button></div>
-    <h2>How comparisons work</h2>
-    <p>Both wallets start at a hypothetical $1,000 at the beginning of their shared history. The chart replays historical performance.</p>
-    <h3>Return and drawdown</h3><p>For each interval, we divide the change in reported profit and loss by the previous account value, then compound those returns. This reduces the effect of deposits and withdrawals. Transfers inside an interval can still affect the estimate.</p>
-    <p>Maximum drawdown is the largest percentage drop from a previous high on that replay. Figures reflect the available samples. A follower’s execution price, fees and slippage may differ.</p>
-    <h3>Where the numbers come from</h3><p>The featured vaults open from dated Hyperliquid snapshots. In Compare, select “Load latest” to request current wallet history. Watchlists are stored in this browser.</p>
+  <noscript>Pairform brings Hyperliquid vault analytics and HyperEVM token issuance together. Enable JavaScript to explore the historical vault replay or <a href="https://pairform-dapp.vercel.app/#overview">open the Pairform dapp</a>.</noscript>
+  <footer><div class="shell foot"><a class="brand small" href="#overview"><img src="mark.svg" alt="" width="26" height="26">Pairform</a><span>Hyperliquid vaults &amp; HyperEVM tokens</span><button type="button" class="text-btn" data-action="method">Data &amp; methodology</button></div></footer>
+  <dialog id="method" aria-labelledby="method-title"><div class="dialog-head"><span class="kicker">Pairform guide</span><button type="button" class="icon-button" data-action="close" aria-label="Close guide">×</button></div>
+    <h2 id="method-title">How Pairform works</h2>
+    <p>Connect MetaMask in the <a class="source-link" href="https://pairform-dapp.vercel.app/#overview">Pairform dapp</a> to explore vault capital, profit and loss, and reported APR. You can also follow perpetual markets and HyperEVM blocks, or issue a fixed-supply token in Token Studio.</p>
+    <h3>How to read this website’s replay</h3><p>Each selected address starts at a hypothetical $1,000 on the first date both histories cover. We divide each change in reported profit and loss by the previous account value, then compound the returns. Transfers during an interval can affect the estimate.</p>
+    <p>Maximum drawdown measures the largest percentage drop from an earlier high in the replay. For whole-vault dollar figures, <a class="source-link" href="https://pairform-dapp.vercel.app/#compare">compare vaults in the dapp</a>.</p>
+    <h3>Where the numbers come from</h3><p>The featured examples use dated Hyperliquid snapshots. Select Replay on a vault card and then Load latest to refresh its history. Bookmarks on this website stay in this browser.</p>
     <a class="source-link" href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint" target="_blank" rel="noreferrer">Hyperliquid data documentation</a>
   </dialog>
   <div id="notice" role="status" aria-live="polite"></div>

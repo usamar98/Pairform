@@ -15,10 +15,10 @@ const PairformLanding = (() => {
   });
 
   const questions = [
-    ['Can I compare my own wallet?', 'Yes. In Compare, choose “Enter a wallet address” and paste a public Hyperliquid address into either slot. It needs a positive account balance and enough history to overlap the other wallet.'],
-    ['Why do both lines start at $1,000?', 'A common starting balance makes the two return paths easier to compare. Each change in reported profit or loss is measured against the previous account value, then compounded through their shared time window.'],
-    ['How current are the featured results?', 'The homepage opens with saved Hyperliquid snapshots. The replay shows the date of its last observation. In Compare, “Load latest” requests current history directly from Hyperliquid.'],
-    ['Where is my watchlist stored?', 'Bookmarks are saved on this browser and device. You can save a featured vault or a public wallet you have looked up in Compare.'],
+    ['How do I compare two vaults?', 'Connect MetaMask to Pairform, then choose two vaults in <a class="source-link" href="https://pairform-dapp.vercel.app/#compare">Compare</a>. Read each vault’s dollar profit or loss alongside its capital and reported APR. Vault size matters when comparing dollar gains. Save vaults you want to revisit to your <a class="source-link" href="https://pairform-dapp.vercel.app/#watchlist">watchlist</a>.'],
+    ['What can I follow beyond vaults?', 'In <a class="source-link" href="https://pairform-dapp.vercel.app/#markets">Markets</a>, check the mark price, hourly funding and open interest for Hyperliquid perpetuals. Open <a class="source-link" href="https://pairform-dapp.vercel.app/#chain">Chain activity</a> to see recent HyperEVM mainnet blocks and their transaction counts.'],
+    ['How do I launch a token?', 'Choose a name, symbol and fixed supply in <a class="source-link" href="https://pairform-dapp.vercel.app/#tokenize">Token Studio</a>. Deploy to HyperEVM testnet first. After a successful test, use the same wallet and settings to deploy on mainnet. Your wallet receives the full supply.'],
+    ['What does a token’s wallet reference mean?', 'A creator can attach a public wallet address as a reference. It is metadata and grants no claim on that wallet’s assets or returns. You can revisit deployments recorded for your connected wallet in this browser under <a class="source-link" href="https://pairform-dapp.vercel.app/#issuances">My tokens</a>.'],
   ];
   function page({ wallets, owners, stats, chart, cards, pct, escape }) {
     const ticker = wallets.map(wallet => {
@@ -34,32 +34,32 @@ const PairformLanding = (() => {
         <picture><source media="(max-width:650px)" srcset="ribbons-sm.webp"><img src="ribbons.webp" alt="" width="1536" height="1024" fetchpriority="high"></picture>
       </div>
       <div class="shell opening-inner">
-        <div class="opening-copy"><span class="section-label"><i></i>Hyperliquid wallet research</span>
-          <h1 id="opening-title"><span class="title-mask"><span>Two wallets.</span></span><span class="title-mask"><em>One starting line.</em></span></h1>
-          <p>Replay two traders with the same $1,000. See who pulled ahead, how far each fell, and what happened in between.</p>
-          <div class="opening-actions"><a class="btn primary" href="#compare">Compare wallets</a><a class="quiet-link" href="#replay">Explore the replay</a></div>
+        <div class="opening-copy"><span class="section-label"><i></i>Hyperliquid &amp; HyperEVM</span>
+          <h1 id="opening-title"><span class="title-mask"><span>Explore vaults.</span></span> <span class="title-mask"><em>Issue tokens.</em></span></h1>
+          <p>Compare Hyperliquid vaults, follow perpetual markets, and see the latest blocks on HyperEVM. Launch your own fixed-supply token in Token Studio.</p>
+          <div class="opening-actions"><a class="btn primary" href="https://pairform-dapp.vercel.app/#overview">Launch Pairform</a><a class="quiet-link" href="#replay">Try the vault replay</a></div>
         </div>
       </div>
-      <div class="hero-foot shell"><span><i class="scroll-mark" aria-hidden="true"></i><span data-ribbon-hint>Read-only research</span></span><button class="motion-toggle" type="button" data-motion></button></div>
+      <div class="hero-foot shell"><span><i class="scroll-mark" aria-hidden="true"></i><span data-ribbon-hint>Vault analytics preview</span></span><button class="motion-toggle" type="button" data-motion></button></div>
     </section>
-    <div class="data-tape" aria-label="Featured wallets and their estimated seven-day returns"><span class="tape-title">7D returns</span><div class="tape-window"><div class="tape-track"><div class="tape-set">${ticker}</div><div class="tape-set" aria-hidden="true">${ticker}</div><div class="tape-set" aria-hidden="true">${ticker}</div></div></div></div>
+    <div class="data-tape" aria-label="Featured vaults and their estimated seven-day returns in the historical snapshot"><span class="tape-title">7D snapshot</span><div class="tape-window"><div class="tape-track"><div class="tape-set">${ticker}</div><div class="tape-set" aria-hidden="true">${ticker}</div><div class="tape-set" aria-hidden="true">${ticker}</div></div></div></div>
     <section class="chapter replay-chapter" id="replay" tabindex="-1"><div class="shell replay-layout">
-      <div class="chapter-copy reveal"><span class="section-label"><i></i>Performance replay</span><h2>Follow the <em>split.</em></h2>
-        <p>Growi HF and BredoStrategy start level. Scrub through the history to see when their paths diverged, or change the window to see how the result shifts.</p>
-        <div class="balance-note"><span>Starting balance per wallet</span><strong>$1,000</strong></div>
+      <div class="chapter-copy reveal"><span class="section-label"><i></i>Historical vault replay</span><h2>Compare two <em>vaults.</em></h2>
+        <p>Follow a hypothetical $1,000 in Growi HF and BredoStrategy. Scrub through their returns here, or <a class="source-link" href="https://pairform-dapp.vercel.app/#compare">compare vaults in Pairform</a> to see how much each gained or lost in dollars.</p>
+        <div class="balance-note"><span>Example starting balance per vault</span><strong>$1,000</strong></div>
       </div><div class="replay-instrument reveal">${chart}${reader}</div>
     </div></section>
     <section class="risk-chapter" id="risk" tabindex="-1"><div class="shell">
-      <div class="risk-heading reveal"><span class="section-label"><i></i>Drawdown study</span><h2>Read the <em>downside.</em></h2><p>Follow a wallet through its deepest peak-to-trough decline in the seven-day replay.</p></div>
-      <div class="risk-layout"><div class="risk-panel"><div class="risk-panel-top"><span class="section-label">Wallet in focus</span><div class="risk-choices">${owners.map((r,i)=>'<button type="button" data-risk-wallet="'+i+'" aria-pressed="'+(chosenWallet===i)+'">'+escape(r.name)+'</button>').join('')}</div></div>
+      <div class="risk-heading reveal"><span class="section-label"><i></i>Vault drawdown</span><h2>Read the <em>downside.</em></h2><p>Pick a vault and follow the largest drop in its seven-day replay, from the high before the fall to the balance at the end of the week.</p></div>
+      <div class="risk-layout"><div class="risk-panel"><div class="risk-panel-top"><span class="section-label">Vault in focus</span><div class="risk-choices">${owners.map((r,i)=>'<button type="button" data-risk-wallet="'+i+'" aria-pressed="'+(chosenWallet===i)+'">'+escape(r.name)+'</button>').join('')}</div></div>
         <div data-risk-graphic></div><div class="phase-controls" aria-label="Chart milestone">${['Peak','Trough','Finish'].map((s,i)=>'<button type="button" data-phase="'+i+'" aria-pressed="false">'+s+'</button>').join('')}</div></div>
-        <div class="risk-steps">${[['Find the high.','The peak is the highest sampled balance before the wallet’s largest subsequent percentage decline.'],['Measure the fall.','Drawdown measures the loss from that high to the lowest point before a new high. It captures a risk the final return can hide.'],['Check the finish.','Compare the last balance with both the starting $1,000 and the earlier peak. A wallet can end ahead after a difficult week.']].map(([title,body],i)=>'<article data-step="'+i+'"><span class="step-rule"></span><h3>'+title+'</h3><p>'+body+'</p><strong data-step-value="'+i+'"></strong></article>').join('')}</div>
+        <div class="risk-steps">${[['Find the high.','Start at the peak before the largest percentage drop in this vault’s replay.'],['Measure the fall.','The trough marks the low point of that drop. The percentage below shows how far the balance fell from its peak.'],['Check the finish.','Compare the final balance with the peak and the starting $1,000. Did the vault recover by the last observation?']].map(([title,body],i)=>'<article data-step="'+i+'"><span class="step-rule"></span><h3>'+title+'</h3><p>'+body+'</p><strong data-step-value="'+i+'"></strong></article>').join('')}</div>
       </div>
     </div></section>
-    <section class="chapter lab-directory" id="directory" tabindex="-1"><div class="shell"><div class="directory-head reveal"><div><span class="section-label"><i></i>Wallet directory</span><h2>Choose your <em>pair.</em></h2></div><p>Explore four public vaults. Bookmark a wallet or open it in Compare. Each sparkline shows its seven-day replay.</p></div><div class="wallet-grid reveal">${cards}</div></div></section>
-    <section class="field-guide"><div class="shell guide-layout"><div class="reveal"><span class="section-label"><i></i>Field guide</span><h2>Research <em>notes.</em></h2></div>
+    <section class="chapter lab-directory" id="directory" tabindex="-1"><div class="shell"><div class="directory-head reveal"><div><span class="section-label"><i></i>Vault explorer</span><h2>Find a <em>vault.</em></h2></div><p>Preview seven days of returns for four public vaults. In the <a class="source-link" href="https://pairform-dapp.vercel.app/#vaults">vault explorer</a>, you can look up a vault’s total value locked, 30-day P&amp;L and reported APR.</p></div><div class="wallet-grid reveal">${cards}</div></div></section>
+    <section class="field-guide"><div class="shell guide-layout"><div class="reveal"><span class="section-label"><i></i>Field guide</span><h2>Inside <em>Pairform.</em></h2></div>
       <div class="qa-list reveal">${questions.map(([q,a])=>'<details><summary>'+q+'<span aria-hidden="true"></span></summary><p>'+a+'</p></details>').join('')}</div></div></section>
-    <section class="closing"><div class="closing-stripes" aria-hidden="true"></div><div class="shell closing-inner reveal"><div><span class="section-label"><i></i>Comparison workspace</span><h2>Bring your <em>own wallets.</em></h2></div><a class="btn closing-btn" href="#compare">Open Compare</a></div></section>`;
+    <section class="closing"><div class="closing-stripes" aria-hidden="true"></div><div class="shell closing-inner reveal"><div><span class="section-label"><i></i>HyperEVM Token Studio</span><h2>Test, then <em>launch.</em></h2></div><a class="btn closing-btn" href="https://pairform-dapp.vercel.app/#tokenize">Open Token Studio</a></div></section>`;
   }
 
   function drawdownChapter({owners, formatDate, shortMoney, pct}, signal) {
@@ -99,7 +99,7 @@ const PairformLanding = (() => {
       const points=pts.map(([t,v])=>coordinates(t,v).map(n=>n.toFixed(1)).join(',')).join(' ');
       const px=coordinates(...peak)[0], tx=coordinates(...trough)[0];
       stage.innerHTML=`<div class="risk-readout"><strong class="risk-value"></strong><span class="risk-when"></span></div>
-        <svg class="risk-plot" viewBox="0 0 500 157" role="img" aria-label="Seven-day wallet balance with the largest drawdown interval highlighted"><defs><pattern id="risk-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#ff8961" opacity=".25"/></pattern></defs>
+        <svg class="risk-plot" viewBox="0 0 500 157" role="img" aria-label="Seven-day vault replay balance with the largest drawdown interval highlighted"><defs><pattern id="risk-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#ff8961" opacity=".25"/></pattern></defs>
         <path d="M10 26H490M10 63H490M10 100H490M10 137H490" stroke="#414842" stroke-dasharray="3 5"/>
         <rect x="${px}" y="12" width="${Math.max(0,tx-px)}" height="126" fill="url(#risk-hatch)"/>
         <polyline points="${points}" stroke="#ff916a" fill="none" stroke-linejoin="round" stroke-width="2.8"/>
@@ -260,7 +260,7 @@ const PairformLanding = (() => {
       }
     }
     const updateMotion=()=>{
-      hero.querySelector('[data-ribbon-hint]').textContent=canMove()?'Scroll to twist the ribbons':'Read-only research';
+      hero.querySelector('[data-ribbon-hint]').textContent=canMove()?'Scroll to twist the ribbons':'Vault analytics preview';
       toggle.textContent=canMove()?'Pause motion':'Motion paused';
       toggle.setAttribute('aria-label',canMove()?'Pause decorative motion':'Resume decorative motion');
       toggle.setAttribute('aria-pressed',String(!canMove()));
