@@ -46,7 +46,7 @@
   function save(address) {
     if (!addressPattern.test(address)) return;
     watchlist = isSaved(address) ? watchlist.filter(a => a !== address) : [...watchlist, address];
-    let status = isSaved(address) ? 'Saved to this website’s previews.' : 'Removed from saved previews.';
+    let status = isSaved(address) ? 'Wallet saved in this browser.' : 'Wallet removed from this browser’s list.';
     try { localStorage.setItem(storageKey, JSON.stringify(watchlist)); }
     catch { status += ' This change is available for this session only.'; }
     render();
@@ -55,20 +55,20 @@
   }
   function saveButton(r, compact=false) {
     const saved = isSaved(r.address);
-    const label = (saved ? 'Remove ' : 'Save ') + r.name + (saved ? ' from saved previews' : ' to saved previews');
+    const label = (saved ? 'Remove ' : 'Save ') + r.name + (saved ? ' from saved wallets' : ' to saved wallets');
     return '<button type="button" class="'+(compact?'save-mini':'icon-button')+'" data-action="save" data-address="'+r.address+'" aria-label="'+escape(label)+'" title="'+escape(label)+'" aria-pressed="'+saved+'">'+icon('bookmark',saved)+(compact?(saved?'Saved':'Save'):'')+'</button>';
   }
   function walletCard(r) {
     const line = model.series(r, 'week');
     const rate = line.length ? line.at(-1)[1]/line[0][1]-1 : null;
     const symbols = { orange:'grow', blue:'wave', olive:'stack', purple:'orbit' };
-    return '<article class="wallet-card"><div class="wallet-card-head"><span class="avatar '+r.color+'">'+icon(symbols[r.color])+'</span>'+saveButton(r)+'</div><h3>'+escape(r.name)+'</h3><span class="address" title="'+r.address+'">'+short(r.address)+'</span><canvas aria-hidden="true" class="spark" data-spark="'+r.address+'"></canvas><div class="wallet-card-bottom"><span class="rate '+(rate>=0?'up':'down')+'" title="Estimated 7-day return in the replay">'+(rate===null?'—':pct(rate))+'</span><button class="wallet-action" data-action="use" data-address="'+r.address+'" aria-label="Replay '+escape(r.name)+'">Replay</button></div></article>';
+    return '<article class="wallet-card"><div class="wallet-card-head"><span class="avatar '+r.color+'">'+icon(symbols[r.color])+'</span>'+saveButton(r)+'</div><h3>'+escape(r.name)+'</h3><span class="address" title="'+r.address+'">'+short(r.address)+'</span><canvas aria-hidden="true" class="spark" data-spark="'+r.address+'"></canvas><div class="wallet-card-bottom"><span class="rate '+(rate>=0?'up':'down')+'" title="Estimated seven-day wallet return">'+(rate===null?'—':pct(rate))+'</span><button class="wallet-action" data-action="use" data-address="'+r.address+'" aria-label="Replay '+escape(r.name)+'">Replay</button></div></article>';
   }
   function chartMarkup(owners, stats) {
     const buttons = Object.entries(model.labels).map(([key,label])=>'<button type="button" class="period" aria-label="Show '+({day:'1 day',week:'7 days',month:'30 days'})[key]+'" data-action="period" data-value="'+key+'" aria-pressed="'+(period===key)+'">'+label+'</button>').join('');
     const legends = owners.map((r,i)=>'<div class="legend-item"><i class="legend-swatch '+(i?'mint':'')+'"></i><span class="legend-name">'+escape(r.name)+'</span><strong>'+(stats?shortMoney(stats[i].balance):'—')+'</strong></div>').join('');
     const end = stats?.[0].points.at(-1)[0];
-    return '<section class="chart-card" aria-label="Historical performance replay"><div class="chart-top"><span class="kicker">Historical preview</span><div class="segments" aria-label="Comparison period">'+buttons+'</div></div><h2 class="chart-title">The $1,000 replay</h2><div class="chart-pair">'+legends+'</div>'+(stats?'<div class="plot-wrap"><canvas class="main-plot" tabindex="0" aria-label="Hypothetical dollar balances. Use left and right arrow keys to explore values."></canvas><div class="chart-tip" hidden role="status"></div></div>':'<p class="missing-chart">These addresses have too little shared history for this period.</p>')+'<div class="chart-bottom"><span>'+(end?'Data through '+formatDate(end)+' UTC':'Historical public data')+'</span><button data-action="method" type="button">Methodology</button></div></section>';
+    return '<section class="chart-card" aria-label="Trader wallet performance replay"><div class="chart-top"><span class="kicker">Wallet history</span><div class="segments" aria-label="Comparison period">'+buttons+'</div></div><h2 class="chart-title">Two wallets, $1,000 each</h2><div class="chart-pair">'+legends+'</div>'+(stats?'<div class="plot-wrap"><canvas class="main-plot" tabindex="0" aria-label="Hypothetical balances based on wallet returns. Use the left and right arrow keys to explore."></canvas><div class="chart-tip" hidden role="status"></div></div>':'<p class="missing-chart">These addresses have too little shared history for this period.</p>')+'<div class="chart-bottom"><span>'+(end?'Data through '+formatDate(end)+' UTC':'Historical public data')+'</span><button data-action="method" type="button">Methodology</button></div></section>';
   }
   function home() {
     const owners = initialPair.map(getRecord), stats = model.compare(...owners,period);
@@ -81,7 +81,7 @@
   }
   function controls() {
     const choices = [...new Set([...featured.map(r=>r.address), ...watchlist, ...pair])];
-    return '<aside class="controls"><h2>Select two addresses</h2><form id="compare-form"><div class="field"><label for="wallet-a">First address</label>'+selectWallet(0,'wallet-a')+'</div><div class="field"><label for="wallet-b">Second address</label>'+selectWallet(1,'wallet-b')+'</div><button class="btn primary" type="submit" '+(busy?'disabled':'')+'>'+icon('compare')+(busy?'Loading history…':'Load latest')+'</button><p class="field-error" id="error" role="alert">'+escape(message)+'</p></form><p class="data-note" role="status">'+escape(feedback || 'Featured vaults open with Hyperliquid snapshots. Choose Load latest to refresh both addresses.')+'</p></aside>';
+    return '<aside class="controls"><h2>Select two addresses</h2><form id="compare-form"><div class="field"><label for="wallet-a">First address</label>'+selectWallet(0,'wallet-a')+'</div><div class="field"><label for="wallet-b">Second address</label>'+selectWallet(1,'wallet-b')+'</div><button class="btn primary" type="submit" '+(busy?'disabled':'')+'>'+icon('compare')+(busy?'Loading history…':'Load latest')+'</button><p class="field-error" id="error" role="alert">'+escape(message)+'</p></form><p class="data-note" role="status">'+escape(feedback || 'The featured wallets use dated Hyperliquid snapshots. Choose Load latest to fetch history for both addresses.')+'</p></aside>';
     function selectWallet(i,id) {
       const current = drafts[i];
       const custom = !choices.includes(current) || !records.has(current) && !watchlist.includes(current);
@@ -91,11 +91,11 @@
   function comparison() {
     const owners = pair.map(getRecord), stats = model.compare(...owners, period);
     const rows = [['Starting balance',()=>'$1,000'],['Ending balance',s=>shortMoney(s.balance)],['Estimated return',s=>pct(s.returnRate)],['Maximum drawdown',s=>pct(s.drawdown)]];
-    main.innerHTML = '<section class="workspace"><div class="eyebrow">Historical preview</div><div class="page-head"><div><h1>Compare two histories</h1><p class="lead">Replay two Hyperliquid addresses with a hypothetical $1,000 each. For capital, dollar P&amp;L and reported APR, <a class="source-link" href="https://pairform-dapp.vercel.app/#compare">compare vaults in the dapp</a>.</p></div></div><div class="work-layout">'+controls()+'<div class="results">'+chartMarkup(owners,stats)+'<section class="stat-panel"><h2>Replay metrics</h2><table class="stat-table"><thead><tr><th scope="col">Metric</th>'+owners.map(r=>'<th scope="col">'+escape(r.name)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([name,display])=>'<tr><th scope="row">'+name+'</th>'+owners.map((_,i)=>'<td>'+(stats?display(stats[i]):'—')+'</td>').join('')+'</tr>').join('')+'<tr><th scope="row">Saved here</th>'+owners.map(r=>'<td>'+saveButton(r,true)+'</td>').join('')+'</tr></tbody></table></section></div></div></section>';
+    main.innerHTML = '<section class="workspace"><div class="eyebrow">Wallet research</div><div class="page-head"><div><h1>Compare two traders</h1><p class="lead">Give two wallets the same hypothetical starting balance and see how their returns diverged. Open <a class="source-link" href="https://pairform-dapp.vercel.app/#compare">trader comparison</a> for equity and trading profit or loss in dollars.</p></div></div><div class="work-layout">'+controls()+'<div class="results">'+chartMarkup(owners,stats)+'<section class="stat-panel"><h2>Replay metrics</h2><table class="stat-table"><thead><tr><th scope="col">Metric</th>'+owners.map(r=>'<th scope="col">'+escape(r.name)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([name,display])=>'<tr><th scope="row">'+name+'</th>'+owners.map((_,i)=>'<td>'+(stats?display(stats[i]):'—')+'</td>').join('')+'</tr>').join('')+'<tr><th scope="row">Saved here</th>'+owners.map(r=>'<td>'+saveButton(r,true)+'</td>').join('')+'</tr></tbody></table></section></div></div></section>';
     return {owners,stats};
   }
   function watch() {
-    main.innerHTML = '<section class="workspace"><div class="eyebrow">Website bookmarks</div><div class="page-head"><div><h1>Saved previews</h1><p class="lead">These bookmarks stay in this browser. Open your <a class="source-link" href="https://pairform-dapp.vercel.app/#watchlist">dapp watchlist</a> to follow vaults there.</p></div><a class="btn secondary" href="#compare">'+icon('compare')+'Open the replay</a></div>'+(watchlist.length?'<div class="section-head"><span class="micro">7-day estimated returns</span></div><div class="wallet-grid">'+watchlist.map(a=>walletCard(getRecord(a))).join('')+'</div>':'<div class="empty"><h2>No saved previews yet</h2><p>Bookmark a featured vault or save an address from a replay to find it here.</p><button class="btn primary" data-action="browse">Browse featured vaults</button></div>')+'</section>';
+    main.innerHTML = '<section class="workspace"><div class="eyebrow">Trader research</div><div class="page-head"><div><h1>Saved wallets</h1><p class="lead">These are the addresses you bookmarked in this browser. You can also follow traders in your <a class="source-link" href="https://pairform-dapp.vercel.app/#watchlist">dapp watchlist</a>.</p></div><a class="btn secondary" href="#compare">'+icon('compare')+'Open the replay</a></div>'+(watchlist.length?'<div class="section-head"><span class="micro">7-day estimated returns</span></div><div class="wallet-grid">'+watchlist.map(a=>walletCard(getRecord(a))).join('')+'</div>':'<div class="empty"><h2>No saved wallets yet</h2><p>Bookmark a trader’s card or save an address from a comparison to keep it here.</p><button class="btn primary" data-action="browse">Explore traders</button></div>')+'</section>';
   }
   function render() {
     PairformLanding.unmount();
@@ -104,7 +104,7 @@
     const view = currentView();
     document.body.dataset.view = view;
     replayPosition = 1;
-    document.title = 'Pairform — '+({overview:'Hyperliquid Vault Analytics & Token Studio',compare:'Historical Replay',watchlist:'Saved Previews'})[view];
+    document.title = 'Pairform — '+({overview:'Trader Tokens on HyperEVM',compare:'Compare Two Traders',watchlist:'Saved Wallets'})[view];
     document.querySelectorAll('nav a').forEach(el=>el.getAttribute('href')==='#'+view?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current'));
     document.getElementById('nav-count').textContent = watchlist.length;
     const chart = view==='overview'?home():view==='compare'?comparison():watch();

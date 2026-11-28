@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#141615">
-  <meta name="description" content="Explore Hyperliquid vaults, compare capital and returns, and follow perpetual markets and HyperEVM blocks. Issue fixed-supply ERC-20 tokens with Pairform Token Studio.">
-  <title>Pairform — Hyperliquid Vault Analytics &amp; Token Studio</title>
+  <meta name="description" content="Discover Hyperliquid traders, compare wallet histories, and create a fixed-supply token that records your chosen trader’s address on HyperEVM.">
+  <title>Pairform — Trader Tokens on HyperEVM</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/dm-sans.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -22,18 +22,19 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar"><div class="shell top-inner">
     <a class="brand" href="#overview" aria-label="Pairform overview"><img src="mark.svg" alt="" width="36" height="36">Pairform</a>
-    <nav aria-label="Main navigation"><a href="#overview">Home</a><a href="https://pairform-dapp.vercel.app/#vaults">Vaults</a><a href="#watchlist" title="Previews saved in this browser">Saved <span id="nav-count">0</span></a></nav>
+    <nav aria-label="Main navigation"><a href="#overview">Home</a><a href="https://pairform-dapp.vercel.app/#traders">Traders</a><a href="#watchlist" title="Wallets saved in this browser">Saved <span id="nav-count">0</span></a></nav>
     <button class="top-help" type="button" data-action="method"><span aria-hidden="true">?</span> How it works</button>
   </div></header>
   <main id="main" class="shell" tabindex="-1"></main>
-  <noscript>Pairform brings Hyperliquid vault analytics and HyperEVM token issuance together. Enable JavaScript to explore the historical vault replay or <a href="https://pairform-dapp.vercel.app/#overview">open the Pairform dapp</a>.</noscript>
-  <footer><div class="shell foot"><a class="brand small" href="#overview"><img src="mark.svg" alt="" width="26" height="26">Pairform</a><span>Hyperliquid vaults &amp; HyperEVM tokens</span><button type="button" class="text-btn" data-action="method">Data &amp; methodology</button></div></footer>
+  <noscript>Pairform helps you discover Hyperliquid traders and create tokens linked to their wallets. Enable JavaScript to replay wallet histories or <a href="https://pairform-dapp.vercel.app/#traders">explore the trader directory</a>.</noscript>
+  <footer><div class="shell foot"><a class="brand small" href="#overview"><img src="mark.svg" alt="" width="26" height="26">Pairform</a><span>Trader tokens on HyperEVM</span><button type="button" class="text-btn" data-action="method">Data &amp; methodology</button></div></footer>
   <dialog id="method" aria-labelledby="method-title"><div class="dialog-head"><span class="kicker">Pairform guide</span><button type="button" class="icon-button" data-action="close" aria-label="Close guide">×</button></div>
-    <h2 id="method-title">How Pairform works</h2>
-    <p>Connect MetaMask in the <a class="source-link" href="https://pairform-dapp.vercel.app/#overview">Pairform dapp</a> to explore vault capital, profit and loss, and reported APR. You can also follow perpetual markets and HyperEVM blocks, or issue a fixed-supply token in Token Studio.</p>
-    <h3>How to read this website’s replay</h3><p>Each selected address starts at a hypothetical $1,000 on the first date both histories cover. We divide each change in reported profit and loss by the previous account value, then compound the returns. Transfers during an interval can affect the estimate.</p>
-    <p>Maximum drawdown measures the largest percentage drop from an earlier high in the replay. For whole-vault dollar figures, <a class="source-link" href="https://pairform-dapp.vercel.app/#compare">compare vaults in the dapp</a>.</p>
-    <h3>Where the numbers come from</h3><p>The featured examples use dated Hyperliquid snapshots. Select Replay on a vault card and then Load latest to refresh its history. Bookmarks on this website stay in this browser.</p>
+    <h2 id="method-title">What links a token to a trader?</h2>
+    <p>In <a class="source-link" href="https://pairform-dapp.vercel.app/#tokenize">Pairform Token Studio</a>, you choose a public trader address and a fixed token supply. The contract records that address and sends the supply to your wallet. The trader keeps control of their positions and profits. Holding the token gives you no claim on either.</p>
+    <h3>How a performance-backed token would work</h3><p>A vault would use its own capital to hold the trader’s positions in proportion. Its net asset value would be the value of those assets after liabilities. A holder could redeem shares for their portion of that value. This model explains the strategy examples on this site. Pairform currently issues fixed-supply tokens with a wallet reference.</p>
+    <h3>How the wallet replay is calculated</h3><p>Both histories start at a hypothetical $1,000. For each interval we divide the wallet’s change in trading profit or loss by its previous account value, then compound those returns. Transfers within an interval can affect the estimate.</p>
+    <p>The strategy chart uses those same histories. Inverse flips the first wallet’s dollar change. Pair subtracts half the second wallet’s change from half the first. Basket adds the two halves. The multiple scales that result. These gross examples use fixed opening weights and exclude trading costs, borrowing costs and liquidation.</p>
+    <p>The featured wallets use dated Hyperliquid snapshots. Choose Replay on a wallet card and then Load latest to refresh its history. The full <a class="source-link" href="https://pairform-dapp.vercel.app/#compare">trader comparison</a> also shows each wallet’s equity and trading profit or loss in dollars.</p>
     <a class="source-link" href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint" target="_blank" rel="noreferrer">Hyperliquid data documentation</a>
   </dialog>
   <div id="notice" role="status" aria-live="polite"></div>

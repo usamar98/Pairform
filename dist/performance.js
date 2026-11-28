@@ -55,5 +55,21 @@ const PerformanceModel = (() => {
       return { points, balance: points.at(-1)[1], returnRate: points.at(-1)[1] / 1000 - 1, drawdown };
     });
   }
-  return { labels, series, compare, valueAt };
+  function strategyHistory(first, second, period) {
+    const comparison = compare(first, second, period);
+    if (!comparison) return [];
+    const [left, right] = comparison.map(result => result.points);
+    const times = new Set([...left, ...right].map(([time]) => time));
+    return [...times].sort((a, b) => a - b).map(time => {
+      const firstChange = valueAt(left, time) - left[0][1];
+      const secondChange = valueAt(right, time) - right[0][1];
+      return {
+        time,
+        inverse: -firstChange,
+        pair: (firstChange - secondChange) / 2,
+        basket: (firstChange + secondChange) / 2
+      };
+    });
+  }
+  return { labels, series, compare, valueAt, strategyHistory };
 })();

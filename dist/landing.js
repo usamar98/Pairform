@@ -3,17 +3,17 @@ const PairformLanding = (() => {
   const model = PerformanceModel;
   const root = document.documentElement;
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
-  let clean = () => {}, entered = false, chosenWallet = 0;
+  let clean = () => {}, entered = false;
   const canMove = () => !motionQuery.matches;
   function applyPreference() { root.classList.toggle('motion-off', !canMove()); }
   applyPreference();
   motionQuery.addEventListener('change', applyPreference);
 
   const questions = [
-    ['How do I compare two vaults?', 'Connect MetaMask to Pairform, then choose two vaults in <a class="source-link" href="https://pairform-dapp.vercel.app/#compare">Compare</a>. Read each vault’s dollar profit or loss alongside its capital and reported APR. Vault size matters when comparing dollar gains. Save vaults you want to revisit to your <a class="source-link" href="https://pairform-dapp.vercel.app/#watchlist">watchlist</a>.'],
-    ['What can I follow beyond vaults?', 'In <a class="source-link" href="https://pairform-dapp.vercel.app/#markets">Markets</a>, check the mark price, hourly funding and open interest for Hyperliquid perpetuals. Open <a class="source-link" href="https://pairform-dapp.vercel.app/#chain">Chain activity</a> to see recent HyperEVM mainnet blocks and their transaction counts.'],
-    ['How do I launch a token?', 'Choose a name, symbol and fixed supply in <a class="source-link" href="https://pairform-dapp.vercel.app/#tokenize">Token Studio</a>. Deploy to HyperEVM testnet first. After a successful test, use the same wallet and settings to deploy on mainnet. Your wallet receives the full supply.'],
-    ['What does a token’s wallet reference mean?', 'A creator can attach a public wallet address as a reference. It is metadata and grants no claim on that wallet’s assets or returns. You can revisit deployments recorded for your connected wallet in this browser under <a class="source-link" href="https://pairform-dapp.vercel.app/#issuances">My tokens</a>.'],
+    ['How could a token follow someone’s trades?', 'In a vault-backed model, a separate account takes positions in proportion to the trader’s book. If the trader holds $2 of ETH exposure for every $10 of equity, the vault aims for the same ratio using its own capital. Changes in those positions flow through to the value of its shares.'],
+    ['How would someone enter or exit a vault?', 'The first deposit gives the vault capital to trade. Divide its net assets by the shares outstanding to get the value of one share. With $12,000 in net assets and 600 shares, that comes to $20 per share. At that valuation, $100 would mint five shares, and redeeming five would return $100 before fees.'],
+    ['What does a Pairform token represent today?', 'The contract records the public address of one trader and issues a fixed number of tokens to the creator. The trader keeps control of their account and its profits. The inverse, pair and basket charts on this page are historical illustrations. You can inspect issued contracts in <a class="source-link" href="https://pairform-dapp.vercel.app/#tokenized-traders">Tokenized traders</a>.'],
+    ['How do I issue a token for a trader?', 'Connect MetaMask, pick a wallet from the <a class="source-link" href="https://pairform-dapp.vercel.app/#traders">trader directory</a>, and set the name, symbol and supply in <a class="source-link" href="https://pairform-dapp.vercel.app/#tokenize">Token Studio</a>. Test the contract on HyperEVM testnet, then use the confirmed test to launch with the same settings on mainnet. You can find your deployment in <a class="source-link" href="https://pairform-dapp.vercel.app/#issuances">My tokens</a>.'],
   ];
   function page({ wallets, owners, chart, cards, pct, escape }) {
     const ticker = wallets.map(wallet => {
@@ -28,90 +28,96 @@ const PairformLanding = (() => {
         <picture><source media="(max-width:650px)" srcset="ribbons-sm.webp"><img src="ribbons.webp" alt="" width="1536" height="1024" fetchpriority="high"></picture>
       </div>
       <div class="shell opening-inner">
-        <div class="opening-copy"><span class="section-label"><i></i>Hyperliquid &amp; HyperEVM</span>
-          <h1 id="opening-title"><span class="title-mask"><span>Explore vaults.</span></span> <span class="title-mask"><em>Issue tokens.</em></span></h1>
-          <p>Compare Hyperliquid vaults, follow perpetual markets, and see the latest blocks on HyperEVM. Launch your own fixed-supply token in Token Studio.</p>
-          <div class="opening-actions"><a class="btn primary" href="https://pairform-dapp.vercel.app/#overview">Launch Pairform</a><a class="quiet-link" href="#replay">Try the vault replay</a></div>
+        <div class="opening-copy"><span class="section-label"><i></i>Trader tokens on HyperEVM</span>
+          <h1 id="opening-title"><span class="title-mask"><span>Pick a trader.</span></span> <span class="title-mask"><em>Build a token.</em></span></h1>
+          <p>Start with a public Hyperliquid wallet. Explore how its returns shape a pair or a basket, then create a token that records the trader’s address on HyperEVM.</p>
+          <div class="opening-actions"><a class="btn primary" href="https://pairform-dapp.vercel.app/#traders">Find a trader</a><a class="quiet-link" href="#replay">Watch the replay</a></div>
         </div>
       </div>
-      <div class="hero-foot shell"><span><i class="scroll-mark" aria-hidden="true"></i><span data-ribbon-hint>Vault analytics preview</span></span></div>
+      <div class="hero-foot shell"><span><i class="scroll-mark" aria-hidden="true"></i><span data-ribbon-hint>Trader wallet research</span></span></div>
     </section>
-    <div class="data-tape" aria-label="Featured vaults and their estimated seven-day returns in the historical snapshot"><span class="tape-title">7D snapshot</span><div class="tape-window"><div class="tape-track"><div class="tape-set">${ticker}</div><div class="tape-set" aria-hidden="true">${ticker}</div><div class="tape-set" aria-hidden="true">${ticker}</div></div></div></div>
+    <div class="data-tape" aria-label="Estimated seven-day returns for the featured trader wallets in this snapshot"><span class="tape-title">7D wallet returns</span><div class="tape-window"><div class="tape-track"><div class="tape-set">${ticker}</div><div class="tape-set" aria-hidden="true">${ticker}</div><div class="tape-set" aria-hidden="true">${ticker}</div></div></div></div>
     <section class="chapter replay-chapter" id="replay" tabindex="-1"><div class="shell replay-layout">
-      <div class="chapter-copy reveal"><span class="section-label"><i></i>Historical vault replay</span><h2>Compare two <em>vaults.</em></h2>
-        <p>Follow a hypothetical $1,000 in Growi HF and BredoStrategy. Watch their returns unfold here, or <a class="source-link" href="https://pairform-dapp.vercel.app/#compare">compare vaults in Pairform</a> to see how much each gained or lost in dollars.</p>
-        <div class="balance-note"><span>Example starting balance per vault</span><strong>$1,000</strong></div>
+      <div class="chapter-copy reveal"><span class="section-label"><i></i>Long exposure</span><h2>Follow the <em>wallet.</em></h2>
+        <p>What would the same $1,000 have done following two different traders? Each line traces one wallet’s reported returns. Switch the time window to see where their paths diverged, or <a class="source-link" href="https://pairform-dapp.vercel.app/#compare">compare their accounts</a> in the dapp.</p>
+        <div class="balance-note"><span>Illustrative starting amount per wallet</span><strong>$1,000</strong></div>
       </div><div class="replay-instrument reveal">${chart}</div>
     </div></section>
     <section class="risk-chapter" id="risk" tabindex="-1"><div class="shell">
-      <div class="risk-heading reveal"><span class="section-label"><i></i>Vault drawdown</span><h2>Read the <em>downside.</em></h2><p>Pick a vault and follow the largest drop in its seven-day replay, from the high before the fall to the balance at the end of the week.</p></div>
-      <div class="risk-layout"><div class="risk-panel"><div class="risk-panel-top"><span class="section-label">Vault in focus</span><div class="risk-choices">${owners.map((r,i)=>'<button type="button" data-risk-wallet="'+i+'" aria-pressed="'+(chosenWallet===i)+'">'+escape(r.name)+'</button>').join('')}</div></div>
-        <div data-risk-graphic></div><div class="phase-controls" aria-label="Chart milestone">${['Peak','Trough','Finish'].map((s,i)=>'<button type="button" data-phase="'+i+'" aria-pressed="false">'+s+'</button>').join('')}</div></div>
-        <div class="risk-steps">${[['Find the high.','Start at the peak before the largest percentage drop in this vault’s replay.'],['Measure the fall.','The trough marks the low point of that drop. The percentage below shows how far the balance fell from its peak.'],['Check the finish.','Compare the final balance with the peak and the starting $1,000. Did the vault recover by the last observation?']].map(([title,body],i)=>'<article data-step="'+i+'"><span class="step-rule"></span><h3>'+title+'</h3><p>'+body+'</p><strong data-step-value="'+i+'"></strong></article>').join('')}</div>
+      <div class="risk-heading reveal"><span class="section-label"><i></i>Strategy examples</span><h2>Choose a <em>position.</em></h2><p>Use the same week of trading to try three positions on paper. Start with $1,000 of exposure and vary its size to see how it changes both gains and losses.</p></div>
+      <div class="risk-layout"><div class="risk-panel"><div class="risk-panel-top"><span class="section-label">Exposure multiple</span><div class="risk-choices">${[1,2,3].map(m=>'<button type="button" data-multiple="'+m+'" aria-pressed="'+(m===1)+'">'+m+'×</button>').join('')}</div></div>
+        <div data-risk-graphic></div><div class="phase-controls" role="group" aria-label="Strategy example">${['Inverse','Pair','Basket'].map((s,i)=>'<button type="button" data-phase="'+i+'" aria-pressed="'+(i===0)+'">'+s+'</button>').join('')}</div></div>
+        <div class="risk-steps">${[['Take the other side.','An inverse position gains when '+escape(owners[0].name)+' loses and gives back gains when the wallet recovers. At 2×, a 1% rise in the wallet means a 2% loss on the starting amount.'],['Trade the difference.','Put half the exposure long '+escape(owners[0].name)+' and half short '+escape(owners[1].name)+'. The result depends on how far the first wallet finishes ahead of the second.'],['Build a basket.','Split the starting exposure evenly between both traders. Each wallet contributes half its return, so a gain in one can offset a loss in the other.']].map(([title,body],i)=>'<article data-step="'+i+'"><span class="step-rule"></span><h3>'+title+'</h3><p>'+body+'</p><strong data-step-value="'+i+'"></strong></article>').join('')}</div>
       </div>
     </div></section>
-    <section class="chapter lab-directory" id="directory" tabindex="-1"><div class="shell"><div class="directory-head reveal"><div><span class="section-label"><i></i>Vault explorer</span><h2>Find a <em>vault.</em></h2></div><p>Preview seven days of returns for four public vaults. In the <a class="source-link" href="https://pairform-dapp.vercel.app/#vaults">vault explorer</a>, you can look up a vault’s total value locked, 30-day P&amp;L and reported APR.</p></div><div class="wallet-grid reveal">${cards}</div></div></section>
-    <section class="field-guide"><div class="shell guide-layout"><div class="reveal"><span class="section-label"><i></i>Field guide</span><h2>Inside <em>Pairform.</em></h2></div>
+    <section class="chapter lab-directory" id="directory" tabindex="-1"><div class="shell"><div class="directory-head reveal"><div><span class="section-label"><i></i>Trader directory</span><h2>Whose <em>strategy?</em></h2></div><p>Open a replay for any of these four public wallets. For account equity, trading volume and a profile you can use to create a token, visit the <a class="source-link" href="https://pairform-dapp.vercel.app/#traders">full trader directory</a>.</p></div><div class="wallet-grid reveal">${cards}</div></div></section>
+    <section class="field-guide"><div class="shell guide-layout"><div class="reveal"><span class="section-label"><i></i>Trader token guide</span><h2>From wallet <em>to token.</em></h2></div>
       <div class="qa-list reveal">${questions.map(([q,a])=>'<details><summary>'+q+'<span aria-hidden="true"></span></summary><p>'+a+'</p></details>').join('')}</div></div></section>
-    <section class="closing"><div class="closing-stripes" aria-hidden="true"></div><div class="shell closing-inner reveal"><div><span class="section-label"><i></i>HyperEVM Token Studio</span><h2>Test, then <em>launch.</em></h2></div><a class="btn closing-btn" href="https://pairform-dapp.vercel.app/#tokenize">Open Token Studio</a></div></section>`;
+    <section class="closing"><div class="closing-stripes" aria-hidden="true"></div><div class="shell closing-inner reveal"><div><span class="section-label"><i></i>Pairform Token Studio</span><h2>Give a trader <em>a ticker.</em></h2></div><a class="btn closing-btn" href="https://pairform-dapp.vercel.app/#tokenize">Create a trader token</a></div></section>`;
   }
 
-  function drawdownChapter({owners, formatDate, shortMoney, pct}, signal) {
+  function strategyChapter(owners, formatDate, signal) {
     const stage = document.querySelector('[data-risk-graphic]');
-    const series = model.compare(...owners,'week');
-    if (!series) { stage.textContent='The seven-day comparison has insufficient overlapping history.';return ()=>{}; }
     const steps = [...document.querySelectorAll('[data-step]')];
     const phaseButtons = [...document.querySelectorAll('[data-phase]')];
-    const walletButtons = [...document.querySelectorAll('[data-risk-wallet]')];
-    let phase = 0, milestones, coordinates, data, lastScroll = window.scrollY, manualPhase = false;
+    const sizeButtons = [...document.querySelectorAll('[data-multiple]')];
+    const history = model.strategyHistory(...owners, 'week');
+    if (!history.length) {
+      stage.textContent = 'These traders have too little shared history for a seven-day illustration.';
+      [...phaseButtons, ...sizeButtons].forEach(button => { button.disabled = true; });
+      return () => {};
+    }
+
+    const strategies = ['inverse', 'pair', 'basket'];
+    const money = new Intl.NumberFormat('en-US', {
+      style: 'currency', currency: 'USD', signDisplay: 'exceptZero'
+    });
+    const first = history[0], last = history.at(-1);
+    let phase = 0, multiple = 1, lastScroll = window.scrollY, manualPhase = false;
+    const x = time => 30 + 456 * (time - first.time) / (last.time - first.time);
+    const through = formatDate(last.time, true) + ' UTC';
+
     function setPhase(index) {
       phase = index;
-      const [time, balance] = milestones[index];
-      const [cx,cy] = coordinates(time,balance);
-      stage.querySelector('.focus-dot').setAttribute('cx',cx);
-      stage.querySelector('.focus-dot').setAttribute('cy',cy);
-      stage.querySelector('.focus-guide').setAttribute('x1',cx);
-      stage.querySelector('.focus-guide').setAttribute('x2',cx);
-      stage.querySelector('.risk-value').textContent = shortMoney(balance);
-      stage.querySelector('.risk-when').textContent = ['Peak','Trough','Finish'][index]+' · '+formatDate(time,true)+' UTC';
-      steps.forEach((s,i)=>s.classList.toggle('active',i===index));
-      phaseButtons.forEach((s,i)=>s.setAttribute('aria-pressed',String(i===index)));
+      const strategy = strategies[index];
+      const name = phaseButtons[index].textContent.trim();
+      const limit = 3 * Math.max(0.01, ...history.map(sample => Math.abs(sample[strategy])));
+      const y = pnl => 78 - 60 * pnl / limit;
+      const pnl = multiple * last[strategy];
+      const points = history.map(sample => x(sample.time).toFixed(1) + ',' + y(multiple * sample[strategy]).toFixed(1)).join(' ');
+      stage.innerHTML = `<div class="risk-readout"><strong class="risk-value">${money.format(pnl)}</strong><span class="risk-when">${name} · ${multiple}× · 7D P&amp;L<br>${through}</span></div>
+        <svg class="risk-plot" viewBox="0 0 500 157" role="img" aria-label="${name} at ${multiple}×, seven-day illustrative profit and loss, ending at ${money.format(pnl)}">
+          <defs><pattern id="risk-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#ff8961" opacity=".25"/></pattern></defs>
+          <rect x="30" y="78" width="456" height="62" fill="url(#risk-hatch)"/>
+          <path d="M30 18H486M30 48H486M30 108H486M30 138H486" stroke="#414842" stroke-dasharray="3 5"/>
+          <path d="M30 78H486" stroke="#92a092"/><text x="4" y="82" fill="#bdc9bd" font-size="12">$0</text>
+          <line x1="486" x2="486" y1="12" y2="140" stroke="#f3e9ce" stroke-dasharray="2 4"/>
+          <polyline points="${points}" stroke="#ff916a" fill="none" stroke-linejoin="round" stroke-width="2.8"/>
+          <circle cx="486" cy="${y(pnl)}" r="5.5" fill="#fff1d9" stroke="#171c18" stroke-width="2"/>
+        </svg>`;
+      steps.forEach((step, i) => {
+        step.classList.toggle('active', i === index);
+        step.querySelector('strong').textContent = money.format(last[strategies[i]] * multiple) + ' · 7D P&L';
+      });
+      phaseButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+      sizeButtons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.multiple) === multiple)));
     }
-    function updateWallet(index) {
-      chosenWallet = index;
-      data = series[index];
-      const pts=data.points;
-      let high=pts[0], peak=high, trough=high, worst=0;
-      for (const point of pts) {
-        if (point[1]>high[1]) high=point;
-        const drop=point[1]/high[1]-1;
-        if (drop<worst) { worst=drop;peak=high;trough=point; }
-      }
-      milestones=[peak,trough,pts.at(-1)];
-      const lo=Math.min(...pts.map(p=>p[1])), hi=Math.max(...pts.map(p=>p[1]));
-      coordinates=(t,v)=>[10+480*(t-pts[0][0])/(pts.at(-1)[0]-pts[0][0]),136-111*(v-lo)/(hi-lo||1)];
-      const points=pts.map(([t,v])=>coordinates(t,v).map(n=>n.toFixed(1)).join(',')).join(' ');
-      const px=coordinates(...peak)[0], tx=coordinates(...trough)[0];
-      stage.innerHTML=`<div class="risk-readout"><strong class="risk-value"></strong><span class="risk-when"></span></div>
-        <svg class="risk-plot" viewBox="0 0 500 157" role="img" aria-label="Seven-day vault replay balance with the largest drawdown interval highlighted"><defs><pattern id="risk-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#ff8961" opacity=".25"/></pattern></defs>
-        <path d="M10 26H490M10 63H490M10 100H490M10 137H490" stroke="#414842" stroke-dasharray="3 5"/>
-        <rect x="${px}" y="12" width="${Math.max(0,tx-px)}" height="126" fill="url(#risk-hatch)"/>
-        <polyline points="${points}" stroke="#ff916a" fill="none" stroke-linejoin="round" stroke-width="2.8"/>
-        <line class="focus-guide" y1="12" y2="140" stroke="#f3e9ce" stroke-dasharray="2 4"/><circle class="focus-dot" r="5.5" fill="#fff1d9" stroke="#171c18" stroke-width="2"/></svg>`;
-      const values=[shortMoney(peak[1])+' at the peak',pct(worst)+' maximum drawdown',shortMoney(data.balance)+' at the finish'];
-      steps.forEach((s,i)=>s.querySelector('strong').textContent=values[i]);
-      walletButtons.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)));
+
+    sizeButtons.forEach(button => button.addEventListener('click', () => {
+      multiple = Number(button.dataset.multiple);
       setPhase(phase);
-    }
-    walletButtons.forEach((btn,i)=>btn.addEventListener('click',()=>updateWallet(i),{signal}));
-    phaseButtons.forEach((btn,i)=>btn.addEventListener('click',()=>{manualPhase=true;setPhase(i);},{signal}));
+    }, {signal}));
+    phaseButtons.forEach((button, i) => button.addEventListener('click', () => {
+      manualPhase = true;
+      setPhase(i);
+    }, {signal}));
     const resumeScroll = () => {manualPhase=false;};
     window.addEventListener('wheel',resumeScroll,{passive:true,signal});
     window.addEventListener('touchmove',resumeScroll,{passive:true,signal});
     window.addEventListener('keydown',e=>{
       if(['PageDown','PageUp','Home','End','ArrowUp','ArrowDown',' '].includes(e.key) && !e.target.closest('input,button,select,summary'))resumeScroll();
     },{signal});
-    updateWallet(chosenWallet);
+    setPhase(0);
     return () => {
       if (manualPhase || Math.abs(window.scrollY-lastScroll)<5) return;
       lastScroll=window.scrollY;
@@ -262,10 +268,10 @@ const PairformLanding = (() => {
       setTimeout(()=>root.classList.remove('studio-enter'),1500);
     }
     entered=true;
-    const drawRisk=drawdownChapter({owners:chart.owners,formatDate,shortMoney,pct},signal);
+    const updateStrategy = strategyChapter(chart.owners, formatDate, signal);
     const updateReplay = prepareReplay(chart.stats, seek, shortMoney, formatDate);
     const updateMotion=()=>{
-      hero.querySelector('[data-ribbon-hint]').textContent=canMove()?'Scroll to twist the ribbons':'Vault analytics preview';
+      hero.querySelector('[data-ribbon-hint]').textContent=canMove()?'Scroll to twist the ribbons':'Trader wallet research';
       schedule();
     };
     motionQuery.addEventListener('change',updateMotion,{signal});
@@ -292,7 +298,7 @@ const PairformLanding = (() => {
       updateRibbons();
       const distance=innerHeight-closing.getBoundingClientRect().top;
       if(canMove()&&distance>0)closing.style.setProperty('--stripe-shift',Math.min(52,distance*.07)+'px');
-      drawRisk();
+      updateStrategy();
       if(updateReplay(now)) schedule();
     }
     function schedule(){if(!effectFrame)effectFrame=requestAnimationFrame(update);}
