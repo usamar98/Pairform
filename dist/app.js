@@ -74,7 +74,7 @@
     const owners = initialPair.map(getRecord), stats = model.compare(...owners,period);
     const wallets = featured.map(r => getRecord(r.address));
     main.innerHTML = PairformLanding.page({
-      wallets, owners, stats, chart: chartMarkup(owners,stats),
+      wallets, owners, chart: chartMarkup(owners,stats),
       cards: wallets.map(walletCard).join(''), pct, escape
     });
     return {owners,stats};
@@ -110,7 +110,7 @@
     const chart = view==='overview'?home():view==='compare'?comparison():watch();
     chartDraw = preparePlot(chart);
     if (view === 'overview') {
-      PairformLanding.mount({ chart, period, formatDate, shortMoney, pct, seek(value) {
+      PairformLanding.mount({ chart, formatDate, shortMoney, pct, seek(value) {
         replayPosition = value;
         chartDraw?.();
       } });

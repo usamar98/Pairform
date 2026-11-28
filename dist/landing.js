@@ -3,16 +3,11 @@ const PairformLanding = (() => {
   const model = PerformanceModel;
   const root = document.documentElement;
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
-  let clean = () => {}, entered = false, revealedReplay = false, chosenWallet = 0;
-  let motionOff = false;
-  try { motionOff = localStorage.getItem('pairform.motion') === 'off'; } catch {}
-  const canMove = () => !motionQuery.matches && !motionOff;
+  let clean = () => {}, entered = false, chosenWallet = 0;
+  const canMove = () => !motionQuery.matches;
   function applyPreference() { root.classList.toggle('motion-off', !canMove()); }
   applyPreference();
-  motionQuery.addEventListener('change', () => {
-    applyPreference();
-    document.dispatchEvent(new Event('pairform-motion'));
-  });
+  motionQuery.addEventListener('change', applyPreference);
 
   const questions = [
     ['How do I compare two vaults?', 'Connect MetaMask to Pairform, then choose two vaults in <a class="source-link" href="https://pairform-dapp.vercel.app/#compare">Compare</a>. Read each vault’s dollar profit or loss alongside its capital and reported APR. Vault size matters when comparing dollar gains. Save vaults you want to revisit to your <a class="source-link" href="https://pairform-dapp.vercel.app/#watchlist">watchlist</a>.'],
@@ -20,13 +15,12 @@ const PairformLanding = (() => {
     ['How do I launch a token?', 'Choose a name, symbol and fixed supply in <a class="source-link" href="https://pairform-dapp.vercel.app/#tokenize">Token Studio</a>. Deploy to HyperEVM testnet first. After a successful test, use the same wallet and settings to deploy on mainnet. Your wallet receives the full supply.'],
     ['What does a token’s wallet reference mean?', 'A creator can attach a public wallet address as a reference. It is metadata and grants no claim on that wallet’s assets or returns. You can revisit deployments recorded for your connected wallet in this browser under <a class="source-link" href="https://pairform-dapp.vercel.app/#issuances">My tokens</a>.'],
   ];
-  function page({ wallets, owners, stats, chart, cards, pct, escape }) {
+  function page({ wallets, owners, chart, cards, pct, escape }) {
     const ticker = wallets.map(wallet => {
       const line = model.series(wallet,'week');
       const rate = line.length ? line.at(-1)[1]/line[0][1]-1 : null;
       return '<span class="tape-item"><b>'+escape(wallet.name)+'</b><em class="'+(rate<0?'negative':'')+'">'+(rate===null?'—':pct(rate))+'</em></span>';
     }).join('');
-    const reader = stats ? '<div class="transport"><button type="button" class="transport-play" data-play aria-label="Play historical replay">Play replay</button><input data-scrub type="range" min="0" max="1000" value="1000" aria-label="Replay position"><output data-replay-date></output></div>' : '';
     return `<section class="opening" aria-labelledby="opening-title">
       <div class="opening-art" aria-hidden="true">
         <canvas class="ribbon-mesh"></canvas>
@@ -40,14 +34,14 @@ const PairformLanding = (() => {
           <div class="opening-actions"><a class="btn primary" href="https://pairform-dapp.vercel.app/#overview">Launch Pairform</a><a class="quiet-link" href="#replay">Try the vault replay</a></div>
         </div>
       </div>
-      <div class="hero-foot shell"><span><i class="scroll-mark" aria-hidden="true"></i><span data-ribbon-hint>Vault analytics preview</span></span><button class="motion-toggle" type="button" data-motion></button></div>
+      <div class="hero-foot shell"><span><i class="scroll-mark" aria-hidden="true"></i><span data-ribbon-hint>Vault analytics preview</span></span></div>
     </section>
     <div class="data-tape" aria-label="Featured vaults and their estimated seven-day returns in the historical snapshot"><span class="tape-title">7D snapshot</span><div class="tape-window"><div class="tape-track"><div class="tape-set">${ticker}</div><div class="tape-set" aria-hidden="true">${ticker}</div><div class="tape-set" aria-hidden="true">${ticker}</div></div></div></div>
     <section class="chapter replay-chapter" id="replay" tabindex="-1"><div class="shell replay-layout">
       <div class="chapter-copy reveal"><span class="section-label"><i></i>Historical vault replay</span><h2>Compare two <em>vaults.</em></h2>
-        <p>Follow a hypothetical $1,000 in Growi HF and BredoStrategy. Scrub through their returns here, or <a class="source-link" href="https://pairform-dapp.vercel.app/#compare">compare vaults in Pairform</a> to see how much each gained or lost in dollars.</p>
+        <p>Follow a hypothetical $1,000 in Growi HF and BredoStrategy. Watch their returns unfold here, or <a class="source-link" href="https://pairform-dapp.vercel.app/#compare">compare vaults in Pairform</a> to see how much each gained or lost in dollars.</p>
         <div class="balance-note"><span>Example starting balance per vault</span><strong>$1,000</strong></div>
-      </div><div class="replay-instrument reveal">${chart}${reader}</div>
+      </div><div class="replay-instrument reveal">${chart}</div>
     </div></section>
     <section class="risk-chapter" id="risk" tabindex="-1"><div class="shell">
       <div class="risk-heading reveal"><span class="section-label"><i></i>Vault drawdown</span><h2>Read the <em>downside.</em></h2><p>Pick a vault and follow the largest drop in its seven-day replay, from the high before the fall to the balance at the end of the week.</p></div>
@@ -206,11 +200,62 @@ const PairformLanding = (() => {
     };
   }
 
-  function mount({ chart, period, formatDate, shortMoney, pct, seek }) {
+  function prepareReplay(stats, seek, shortMoney, formatDate) {
+    if (!stats) return () => false;
+    const card = document.querySelector('.replay-instrument');
+    const balances = card.querySelectorAll('.legend-item strong');
+    const caption = card.querySelector('.chart-bottom span');
+    const finalCaption = caption.textContent;
+    const points = stats[0].points;
+    const start = points[0][0], end = points.at(-1)[0];
+    const duration = 3600;
+    let elapsed = 0, previousFrame = null, position = 1;
+
+    function show(fraction) {
+      if (position === fraction) return;
+      position = fraction;
+      seek(fraction);
+      const time = start + (end - start) * fraction;
+      balances.forEach((label, i) => {
+        label.textContent = shortMoney(model.valueAt(stats[i].points, time));
+      });
+      caption.textContent = fraction === 1 ? finalCaption : 'Replay · ' + formatDate(time, true) + ' UTC';
+    }
+
+    if (canMove()) show(0);
+    return now => {
+      if (!canMove()) {
+        previousFrame = null;
+        elapsed = 0;
+        show(1);
+        return false;
+      }
+      if (document.hidden) {
+        previousFrame = null;
+        return false;
+      }
+      const bounds = card.getBoundingClientRect();
+      const visibleHeight = Math.min(bounds.bottom, innerHeight) - Math.max(bounds.top, 0);
+      if (visibleHeight <= 0) {
+        elapsed = 0;
+        show(0);
+      }
+      if (visibleHeight < Math.min(bounds.height, innerHeight) / 3) {
+        previousFrame = null;
+        return false;
+      }
+      if (previousFrame !== null) elapsed = Math.min(duration, elapsed + now - previousFrame);
+      previousFrame = now;
+      show(elapsed / duration);
+      return elapsed < duration;
+    };
+  }
+
+  function mount({ chart, formatDate, shortMoney, pct, seek }) {
     const abort=new AbortController(), signal=abort.signal;
-    const hero=document.querySelector('.opening'), toggle=hero.querySelector('[data-motion]');
+    const hero=document.querySelector('.opening');
     const progress=document.querySelector('.reading-progress');
-    let effectFrame=0, playFrame=0, observer, replayObserver, playing=false, pos=1;
+    let effectFrame=0, observer;
     const first=!entered;
     if(first && canMove() && (!location.hash||location.hash==='#overview')) {
       root.classList.add('studio-enter');
@@ -218,62 +263,16 @@ const PairformLanding = (() => {
     }
     entered=true;
     const drawRisk=drawdownChapter({owners:chart.owners,formatDate,shortMoney,pct},signal);
-    const controls=document.querySelector('.transport');
-    let playButton, scrub, date, start, end;
-    if(controls){
-      playButton=controls.querySelector('[data-play]');scrub=controls.querySelector('input');date=controls.querySelector('output');
-      const points=chart.stats[0].points;start=points[0][0];end=points.at(-1)[0];
-    }
-    function position(value) {
-      pos=value;seek(pos);
-      const time=start+(end-start)*pos;
-      scrub.value=String(Math.round(pos*1000));
-      date.textContent=formatDate(time,true)+' UTC';
-      scrub.setAttribute('aria-valuetext',date.textContent);
-      document.querySelectorAll('.replay-instrument .legend-item strong').forEach((el,i)=>el.textContent=shortMoney(model.valueAt(chart.stats[i].points,time)));
-    }
-    function stop(){
-      cancelAnimationFrame(playFrame);playing=false;
-      if(playButton){playButton.textContent='Play replay';playButton.setAttribute('aria-label','Play historical replay');}
-    }
-    if (controls) {
-      position(1);
-      function play(duration) {
-        if(pos>=1)position(0);
-        const from=performance.now()-pos*duration;
-        playing=true;playButton.textContent='Pause';playButton.setAttribute('aria-label','Pause historical replay');
-        function tick(now){position(Math.min(1,(now-from)/duration));if(pos<1)playFrame=requestAnimationFrame(tick);else stop();}
-        playFrame=requestAnimationFrame(tick);
-      }
-      scrub.addEventListener('input',()=>{revealedReplay=true;stop();position(Number(scrub.value)/1000);},{signal});
-      playButton.addEventListener('click',()=>{
-        revealedReplay=true;
-        if(playing)stop();else play(9000);
-      },{signal});
-      if (!revealedReplay && canMove() && window.IntersectionObserver) {
-        replayObserver=new IntersectionObserver(([entry])=>{
-          if(!entry.isIntersecting)return;
-          replayObserver.disconnect();
-          if(!revealedReplay && canMove() && !document.hidden){revealedReplay=true;play(1750);}
-        },{threshold:.65});
-        replayObserver.observe(document.querySelector('.replay-instrument'));
-      }
-    }
+    const updateReplay = prepareReplay(chart.stats, seek, shortMoney, formatDate);
     const updateMotion=()=>{
       hero.querySelector('[data-ribbon-hint]').textContent=canMove()?'Scroll to twist the ribbons':'Vault analytics preview';
-      toggle.textContent=canMove()?'Pause motion':'Motion paused';
-      toggle.setAttribute('aria-label',canMove()?'Pause decorative motion':'Resume decorative motion');
-      toggle.setAttribute('aria-pressed',String(!canMove()));
-      toggle.disabled=motionQuery.matches;
-      if(!canMove())stop();
       schedule();
     };
-    toggle.addEventListener('click',()=>{
-      motionOff=!motionOff;try {localStorage.setItem('pairform.motion',motionOff?'off':'on');} catch {}
-      applyPreference();updateMotion();
+    motionQuery.addEventListener('change',updateMotion,{signal});
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden) updateReplay(performance.now());
+      schedule();
     },{signal});
-    document.addEventListener('pairform-motion',updateMotion,{signal});
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();schedule();},{signal});
     const revealed=[...document.querySelectorAll('.reveal')];
     if(window.IntersectionObserver && canMove()){
       observer=new IntersectionObserver(items=>items.forEach(item=>{
@@ -286,7 +285,7 @@ const PairformLanding = (() => {
     }
     const closing=document.querySelector('.closing');
     const updateRibbons=mountRibbons(hero,signal,schedule);
-    function update(){
+    function update(now){
       effectFrame=0;
       const height=document.documentElement.scrollHeight-window.innerHeight;
       progress.style.transform='scaleX('+Math.min(1,height>0?scrollY/height:0)+')';
@@ -294,12 +293,13 @@ const PairformLanding = (() => {
       const distance=innerHeight-closing.getBoundingClientRect().top;
       if(canMove()&&distance>0)closing.style.setProperty('--stripe-shift',Math.min(52,distance*.07)+'px');
       drawRisk();
+      if(updateReplay(now)) schedule();
     }
     function schedule(){if(!effectFrame)effectFrame=requestAnimationFrame(update);}
     window.addEventListener('scroll',schedule,{passive:true,signal});
     window.addEventListener('resize',schedule,{passive:true,signal});
     updateMotion();
-    clean=()=>{stop();abort.abort();observer?.disconnect();replayObserver?.disconnect();cancelAnimationFrame(effectFrame);progress.style.removeProperty('transform');};
+    clean=()=>{abort.abort();observer?.disconnect();cancelAnimationFrame(effectFrame);progress.style.removeProperty('transform');};
   }
   return {page,mount,unmount(){clean();clean=()=>{};}};
 })();

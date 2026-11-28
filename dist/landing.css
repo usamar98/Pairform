@@ -51,15 +51,11 @@ body[data-view=overview] .top-help:hover {background:#2c302b}
 .studio-enter:not(.motion-off) .title-mask:nth-child(2)>* {animation-delay:.31s}
 @keyframes title-rise {from{transform:translateY(91%);opacity:.1}to{transform:translateY(0);opacity:1}}
 .hero-foot {position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 15px;border-top:1px solid #555a504f;color:#aeb7ad;font:12px var(--mono)}
-.hero-foot>span,.motion-toggle {display:inline-flex;gap:8px;align-items:center}
+.hero-foot>span {display:inline-flex;gap:8px;align-items:center}
 .scroll-mark {display:grid;justify-items:center;width:10px;height:15px;border:1px solid currentColor;border-radius:6px;color:#ff996f}
 .scroll-mark:before {content:"";margin-top:3px;width:2px;height:4px;border-radius:2px;background:currentColor}
 .motion-off .scroll-mark {width:6px;height:6px;background:#94c7a6;border:0}
 .motion-off .scroll-mark:before {display:none}
-.motion-toggle {border:1px solid #444b43;border-radius:30px;font:inherit;padding:5px 10px;color:#d7ddd3}
-.motion-toggle:before {content:"";background:linear-gradient(90deg,currentColor 0 32%,transparent 32% 66%,currentColor 66%);width:7px;height:9px}
-.motion-toggle[aria-pressed=true]:before {width:0;height:0;background:none;border:4px solid transparent;border-right:0;border-left:7px solid currentColor}
-.motion-toggle:disabled {cursor:default;opacity:.8}
 .data-tape {background:#232824;color:#edf0e6;display:flex;align-items:stretch;min-height:52px;border-block:1px solid #3a423b;overflow:hidden}
 .tape-title {flex:none;display:grid;place-items:center;padding:0 clamp(16px,3vw,46px);background:#30362f;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.08em}
 .tape-window {overflow:hidden;flex:1;position:relative;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 15px,#000 calc(100% - 15px),transparent)}
@@ -79,13 +75,8 @@ body[data-view=overview] .top-help:hover {background:#2c302b}
 .balance-note {margin-top:30px;padding-top:14px;border-top:1px solid #b9bcae;display:flex;align-items:center;justify-content:space-between;gap:15px;max-width:360px}
 .balance-note span {font:12px var(--mono);color:#586153}.balance-note strong {font-size:27px;line-height:1;letter-spacing:-.05em;font-weight:560}
 .replay-instrument {background:#1e2724;border-radius:16px;box-shadow:0 6px 0 #d9dbcd,0 20px 44px #2c3a2410;min-width:0}
-.replay-instrument .chart-card {border-radius:16px 16px 0 0;box-shadow:none;padding-bottom:11px}
+.replay-instrument .chart-card {border-radius:inherit;box-shadow:none}
 .replay-instrument .plot-wrap {height:clamp(155px,15.5vw,245px)}
-.transport {padding:12px 24px 16px;display:flex;align-items:center;gap:12px;color:#d0d8c9;background:#1a211e;border-radius:0 0 16px 16px}
-.transport-play {display:flex;align-items:center;gap:7px;background:#e4e8dc;border-radius:5px;font-size:13px;font-weight:650;color:#273126;padding:6px 9px;white-space:nowrap}
-.transport-play:before {content:"";border:4px solid transparent;border-left:6px solid currentColor;border-right:0}
-.transport input {min-width:30px;width:100%;accent-color:#fc906a;cursor:pointer}
-.transport output {font:12px var(--mono);white-space:nowrap}
 .risk-chapter {color:#f3f1e8;background:radial-gradient(ellipse at 10% 0%,#343d35,transparent 58%),#1a201c}
 .risk-chapter .section-label{color:#bdc9bb}.risk-heading {margin-bottom:40px}
 .risk-heading h2 em {color:#bbd3bf}.risk-heading p {color:#bdc9bd;max-width:560px}
@@ -138,7 +129,7 @@ body[data-view=overview] footer .text-btn:hover{background:#30392f}
 .motion-off .waiting,.motion-off .step-rule,.motion-off .wallet-card,.motion-off .opening-art,.motion-off .qa-list * {transition:none!important;animation:none!important}
 @media(max-width:1000px) {
   .opening h1 {font-size:clamp(65px,8vw,82px)}.opening-art{inset:0 -5% 0 31%}.replay-layout,.guide-layout{gap:30px}
-  .risk-layout{gap:35px}.transport{gap:8px;padding-inline:15px}.transport output{font-size:11px}
+  .risk-layout{gap:35px}
 }
 @media(max-width:819px) {
   .risk-layout{grid-template-columns:1fr}.risk-panel{position:static}.risk-steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.risk-steps article,.risk-steps article:first-child{padding:0;min-height:0;border:0}.risk-steps p{font-size:15px}
@@ -160,7 +151,7 @@ body[data-view=overview] footer .text-btn:hover{background:#30392f}
   .risk-readout{align-items:center}.risk-when{font-size:11px}
   .guide-layout{grid-template-columns:1fr;gap:13px}.field-guide{padding-bottom:48px}
   .closing-inner{align-items:flex-start;flex-direction:column;gap:22px}.closing-stripes{right:-8%;width:36%}
-  .replay-instrument .plot-wrap{height:160px}.transport{flex-wrap:wrap}.transport output{width:100%;text-align:right}.transport input{flex:1}
+  .replay-instrument .plot-wrap{height:160px}
   .lab-directory .spark{height:40px}
 }
 @media(prefers-reduced-motion:reduce) {
