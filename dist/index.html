@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7ef">
+  <meta name="description" content="Compare public Hyperliquid trading wallets, explore their performance on the same starting balance, and save wallets to your watchlist.">
+  <title>Pairform — Hyperliquid wallet research</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/dm-sans.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="snapshot.js"></script>
+  <script defer src="performance.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar"><div class="shell top-inner">
+    <a class="brand" href="#overview" aria-label="Pairform overview"><img src="mark.svg" alt="" width="36" height="36">Pairform</a>
+    <nav aria-label="Main navigation"><a href="#overview">Overview</a><a href="#compare">Compare</a><a href="#watchlist">Watchlist <span id="nav-count">0</span></a></nav>
+    <button class="top-help" type="button" data-action="method"><span aria-hidden="true">?</span> How it works</button>
+  </div></header>
+  <main id="main" class="shell" tabindex="-1"></main>
+  <noscript>Enable JavaScript to compare wallet histories. The data comes from Hyperliquid’s public portfolio API.</noscript>
+  <footer><div class="shell foot"><a class="brand small" href="#overview"><img src="mark.svg" alt="" width="26" height="26">Pairform</a><span>Public wallet research on Hyperliquid</span><button type="button" class="text-btn" data-action="method">Data &amp; methodology</button></div></footer>
+  <dialog id="method"><div class="dialog-head"><span class="kicker">Research notes</span><button type="button" class="icon-button" data-action="close" aria-label="Close methodology">×</button></div>
+    <h2>How comparisons work</h2>
+    <p>Both wallets start at a hypothetical $1,000 at the beginning of their shared history. The chart replays historical performance.</p>
+    <h3>Return and drawdown</h3><p>For each interval, we divide the change in reported profit and loss by the previous account value, then compound those returns. This reduces the effect of deposits and withdrawals. Transfers inside an interval can still affect the estimate.</p>
+    <p>Maximum drawdown is the largest percentage drop from a previous high on that replay. Figures reflect the available samples. A follower’s execution price, fees and slippage may differ.</p>
+    <h3>Where the numbers come from</h3><p>The featured vaults open from dated Hyperliquid snapshots. In Compare, select “Load latest” to request current wallet history. Watchlists are stored in this browser.</p>
+    <a class="source-link" href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint" target="_blank" rel="noreferrer">Hyperliquid data documentation</a>
+  </dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>
