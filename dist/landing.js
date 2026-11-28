@@ -28,7 +28,11 @@ const PairformLanding = (() => {
     }).join('');
     const reader = stats ? '<div class="transport"><button type="button" class="transport-play" data-play aria-label="Play historical replay">Play replay</button><input data-scrub type="range" min="0" max="1000" value="1000" aria-label="Replay position"><output data-replay-date></output></div>' : '';
     return `<section class="opening" aria-labelledby="opening-title">
-      <div class="opening-art" aria-hidden="true"><div class="art-float"><picture><source media="(max-width:650px)" srcset="ribbons-sm.webp"><img src="ribbons.webp" alt="" width="1536" height="1024" fetchpriority="high"></picture></div></div>
+      <div class="opening-art" aria-hidden="true">
+        <canvas class="ribbon-mesh"></canvas>
+        <canvas class="ribbon-frames" width="576" height="384"></canvas>
+        <picture><source media="(max-width:650px)" srcset="ribbons-sm.webp"><img src="ribbons.webp" alt="" width="1536" height="1024" fetchpriority="high"></picture>
+      </div>
       <div class="shell opening-inner">
         <div class="opening-copy"><span class="section-label"><i></i>Hyperliquid wallet research</span>
           <h1 id="opening-title"><span class="title-mask"><span>Two wallets.</span></span><span class="title-mask"><em>One starting line.</em></span></h1>
@@ -36,7 +40,7 @@ const PairformLanding = (() => {
           <div class="opening-actions"><a class="btn primary" href="#compare">Compare wallets</a><a class="quiet-link" href="#replay">Explore the replay</a></div>
         </div>
       </div>
-      <div class="hero-foot shell"><span><i class="read-light"></i>Read-only research</span><button class="motion-toggle" type="button" data-motion></button></div>
+      <div class="hero-foot shell"><span><i class="scroll-mark" aria-hidden="true"></i><span data-ribbon-hint>Read-only research</span></span><button class="motion-toggle" type="button" data-motion></button></div>
     </section>
     <div class="data-tape" aria-label="Featured wallets and their estimated seven-day returns"><span class="tape-title">7D returns</span><div class="tape-window"><div class="tape-track"><div class="tape-set">${ticker}</div><div class="tape-set" aria-hidden="true">${ticker}</div><div class="tape-set" aria-hidden="true">${ticker}</div></div></div></div>
     <section class="chapter replay-chapter" id="replay" tabindex="-1"><div class="shell replay-layout">
@@ -130,6 +134,78 @@ const PairformLanding = (() => {
     };
   }
 
+  let sheetPromise;
+  function loadRibbonFrames() {
+    if (!sheetPromise) {
+      const sheet = new Image();
+      sheet.src = 'ribbon-frames.webp';
+      sheetPromise = sheet.decode().then(() => sheet).catch(error => {
+        sheetPromise = null;
+        throw error;
+      });
+    }
+    return sheetPromise;
+  }
+
+  function mountRibbons(hero, signal, schedule) {
+    const mesh = hero.querySelector('.ribbon-mesh');
+    const frames = hero.querySelector('.ribbon-frames');
+    let scene, attempted = false, sheet, requestedSheet = false, lastFrame = -1;
+    let lost = false, enabled = false;
+
+    function loadFallback() {
+      if (requestedSheet) return;
+      requestedSheet = true;
+      loadRibbonFrames().then(image => {
+        if (!signal.aborted) { sheet = image; schedule(); }
+      }).catch(() => { /* The static artwork remains available. */ });
+    }
+    mesh.addEventListener('webglcontextlost', () => {
+      lost = true;
+      if (enabled) loadFallback();
+      schedule();
+    }, {signal});
+    mesh.addEventListener('webglcontextrestored', () => {
+      lost = false;
+      schedule();
+    }, {signal});
+    signal.addEventListener('abort', () => scene?.destroy(), {once:true});
+
+    return () => {
+      const bounds = hero.getBoundingClientRect();
+      const visible = bounds.bottom > 0 && bounds.top < innerHeight;
+      const active = visible && canMove() && !document.hidden;
+      if (!active) {
+        if (enabled) scene?.setEnabled(false);
+        enabled = false;
+        return;
+      }
+      if (!attempted) {
+        attempted = true;
+        scene = window.PairformRibbons?.mount(mesh);
+        if (!scene) loadFallback();
+      }
+      if (!enabled) scene?.setEnabled(true);
+      enabled = true;
+      // Finish the twist while the ribbons are still in view.
+      const travel = Math.max(180, Math.min(bounds.height, innerHeight) * .65);
+      const progress = Math.min(1, Math.max(0, window.scrollY / travel));
+      if (scene && !lost) scene.setProgress(progress);
+      if (!scene || lost || mesh.dataset.ready !== 'true') {
+        loadFallback();
+        const frame = Math.round(progress * 29);
+        if (!sheet || frame === lastFrame) return;
+        const ctx = frames.getContext('2d');
+        if (!ctx) return;
+        const width = sheet.naturalWidth / 6, height = sheet.naturalHeight / 5;
+        ctx.drawImage(sheet, (frame % 6) * width, Math.floor(frame / 6) * height,
+          width, height, 0, 0, frames.width, frames.height);
+        frames.dataset.ready = 'true';
+        lastFrame = frame;
+      }
+    };
+  }
+
   function mount({ chart, period, formatDate, shortMoney, pct, seek }) {
     const abort=new AbortController(), signal=abort.signal;
     const hero=document.querySelector('.opening'), toggle=hero.querySelector('[data-motion]');
@@ -184,19 +260,20 @@ const PairformLanding = (() => {
       }
     }
     const updateMotion=()=>{
+      hero.querySelector('[data-ribbon-hint]').textContent=canMove()?'Scroll to twist the ribbons':'Read-only research';
       toggle.textContent=canMove()?'Pause motion':'Motion paused';
       toggle.setAttribute('aria-label',canMove()?'Pause decorative motion':'Resume decorative motion');
       toggle.setAttribute('aria-pressed',String(!canMove()));
       toggle.disabled=motionQuery.matches;
-      if(!canMove()){hero.style.removeProperty('--drift');hero.style.removeProperty('--tilt');stop();}
+      if(!canMove())stop();
+      schedule();
     };
-    updateMotion();
     toggle.addEventListener('click',()=>{
       motionOff=!motionOff;try {localStorage.setItem('pairform.motion',motionOff?'off':'on');} catch {}
-      applyPreference();updateMotion();schedule();
+      applyPreference();updateMotion();
     },{signal});
     document.addEventListener('pairform-motion',updateMotion,{signal});
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();},{signal});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();schedule();},{signal});
     const revealed=[...document.querySelectorAll('.reveal')];
     if(window.IntersectionObserver && canMove()){
       observer=new IntersectionObserver(items=>items.forEach(item=>{
@@ -208,11 +285,12 @@ const PairformLanding = (() => {
       }
     }
     const closing=document.querySelector('.closing');
+    const updateRibbons=mountRibbons(hero,signal,schedule);
     function update(){
       effectFrame=0;
       const height=document.documentElement.scrollHeight-window.innerHeight;
       progress.style.transform='scaleX('+Math.min(1,height>0?scrollY/height:0)+')';
-      if(canMove()&&scrollY<hero.offsetHeight+100)hero.style.setProperty('--drift',Math.min(48,Math.max(0,scrollY*.12))+'px');
+      updateRibbons();
       const distance=innerHeight-closing.getBoundingClientRect().top;
       if(canMove()&&distance>0)closing.style.setProperty('--stripe-shift',Math.min(52,distance*.07)+'px');
       drawRisk();
@@ -220,9 +298,7 @@ const PairformLanding = (() => {
     function schedule(){if(!effectFrame)effectFrame=requestAnimationFrame(update);}
     window.addEventListener('scroll',schedule,{passive:true,signal});
     window.addEventListener('resize',schedule,{passive:true,signal});
-    hero.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&canMove())hero.style.setProperty('--tilt',((e.clientX/innerWidth-.5)*12).toFixed(2)+'px');},{passive:true,signal});
-    hero.addEventListener('pointerleave',()=>hero.style.removeProperty('--tilt'),{signal});
-    update();
+    updateMotion();
     clean=()=>{stop();abort.abort();observer?.disconnect();replayObserver?.disconnect();cancelAnimationFrame(effectFrame);progress.style.removeProperty('transform');};
   }
   return {page,mount,unmount(){clean();clean=()=>{};}};
