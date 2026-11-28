@@ -1,0 +1,229 @@
+'use strict';
+const PairformLanding = (() => {
+  const model = PerformanceModel;
+  const root = document.documentElement;
+  const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  let clean = () => {}, entered = false, revealedReplay = false, chosenWallet = 0;
+  let motionOff = false;
+  try { motionOff = localStorage.getItem('pairform.motion') === 'off'; } catch {}
+  const canMove = () => !motionQuery.matches && !motionOff;
+  function applyPreference() { root.classList.toggle('motion-off', !canMove()); }
+  applyPreference();
+  motionQuery.addEventListener('change', () => {
+    applyPreference();
+    document.dispatchEvent(new Event('pairform-motion'));
+  });
+
+  const questions = [
+    ['Can I compare my own wallet?', 'Yes. In Compare, choose “Enter a wallet address” and paste a public Hyperliquid address into either slot. It needs a positive account balance and enough history to overlap the other wallet.'],
+    ['Why do both lines start at $1,000?', 'A common starting balance makes the two return paths easier to compare. Each change in reported profit or loss is measured against the previous account value, then compounded through their shared time window.'],
+    ['How current are the featured results?', 'The homepage opens with saved Hyperliquid snapshots. The replay shows the date of its last observation. In Compare, “Load latest” requests current history directly from Hyperliquid.'],
+    ['Where is my watchlist stored?', 'Bookmarks are saved on this browser and device. You can save a featured vault or a public wallet you have looked up in Compare.'],
+  ];
+  function page({ wallets, owners, stats, chart, cards, pct, escape }) {
+    const ticker = wallets.map(wallet => {
+      const line = model.series(wallet,'week');
+      const rate = line.length ? line.at(-1)[1]/line[0][1]-1 : null;
+      return '<span class="tape-item"><b>'+escape(wallet.name)+'</b><em class="'+(rate<0?'negative':'')+'">'+(rate===null?'—':pct(rate))+'</em></span>';
+    }).join('');
+    const reader = stats ? '<div class="transport"><button type="button" class="transport-play" data-play aria-label="Play historical replay">Play replay</button><input data-scrub type="range" min="0" max="1000" value="1000" aria-label="Replay position"><output data-replay-date></output></div>' : '';
+    return `<section class="opening" aria-labelledby="opening-title">
+      <div class="opening-art" aria-hidden="true"><div class="art-float"><picture><source media="(max-width:650px)" srcset="ribbons-sm.webp"><img src="ribbons.webp" alt="" width="1536" height="1024" fetchpriority="high"></picture></div></div>
+      <div class="shell opening-inner">
+        <div class="opening-copy"><span class="section-label"><i></i>Hyperliquid wallet research</span>
+          <h1 id="opening-title"><span class="title-mask"><span>Two wallets.</span></span><span class="title-mask"><em>One starting line.</em></span></h1>
+          <p>Replay two traders with the same $1,000. See who pulled ahead, how far each fell, and what happened in between.</p>
+          <div class="opening-actions"><a class="btn primary" href="#compare">Compare wallets</a><a class="quiet-link" href="#replay">Explore the replay</a></div>
+        </div>
+      </div>
+      <div class="hero-foot shell"><span><i class="read-light"></i>Read-only research</span><button class="motion-toggle" type="button" data-motion></button></div>
+    </section>
+    <div class="data-tape" aria-label="Featured wallets and their estimated seven-day returns"><span class="tape-title">7D returns</span><div class="tape-window"><div class="tape-track"><div class="tape-set">${ticker}</div><div class="tape-set" aria-hidden="true">${ticker}</div><div class="tape-set" aria-hidden="true">${ticker}</div></div></div></div>
+    <section class="chapter replay-chapter" id="replay" tabindex="-1"><div class="shell replay-layout">
+      <div class="chapter-copy reveal"><span class="section-label"><i></i>Performance replay</span><h2>Follow the <em>split.</em></h2>
+        <p>Growi HF and BredoStrategy start level. Scrub through the history to see when their paths diverged, or change the window to see how the result shifts.</p>
+        <div class="balance-note"><span>Starting balance per wallet</span><strong>$1,000</strong></div>
+      </div><div class="replay-instrument reveal">${chart}${reader}</div>
+    </div></section>
+    <section class="risk-chapter" id="risk" tabindex="-1"><div class="shell">
+      <div class="risk-heading reveal"><span class="section-label"><i></i>Drawdown study</span><h2>Read the <em>downside.</em></h2><p>Follow a wallet through its deepest peak-to-trough decline in the seven-day replay.</p></div>
+      <div class="risk-layout"><div class="risk-panel"><div class="risk-panel-top"><span class="section-label">Wallet in focus</span><div class="risk-choices">${owners.map((r,i)=>'<button type="button" data-risk-wallet="'+i+'" aria-pressed="'+(chosenWallet===i)+'">'+escape(r.name)+'</button>').join('')}</div></div>
+        <div data-risk-graphic></div><div class="phase-controls" aria-label="Chart milestone">${['Peak','Trough','Finish'].map((s,i)=>'<button type="button" data-phase="'+i+'" aria-pressed="false">'+s+'</button>').join('')}</div></div>
+        <div class="risk-steps">${[['Find the high.','The peak is the highest sampled balance before the wallet’s largest subsequent percentage decline.'],['Measure the fall.','Drawdown measures the loss from that high to the lowest point before a new high. It captures a risk the final return can hide.'],['Check the finish.','Compare the last balance with both the starting $1,000 and the earlier peak. A wallet can end ahead after a difficult week.']].map(([title,body],i)=>'<article data-step="'+i+'"><span class="step-rule"></span><h3>'+title+'</h3><p>'+body+'</p><strong data-step-value="'+i+'"></strong></article>').join('')}</div>
+      </div>
+    </div></section>
+    <section class="chapter lab-directory" id="directory" tabindex="-1"><div class="shell"><div class="directory-head reveal"><div><span class="section-label"><i></i>Wallet directory</span><h2>Choose your <em>pair.</em></h2></div><p>Explore four public vaults. Bookmark a wallet or open it in Compare. Each sparkline shows its seven-day replay.</p></div><div class="wallet-grid reveal">${cards}</div></div></section>
+    <section class="field-guide"><div class="shell guide-layout"><div class="reveal"><span class="section-label"><i></i>Field guide</span><h2>Research <em>notes.</em></h2></div>
+      <div class="qa-list reveal">${questions.map(([q,a])=>'<details><summary>'+q+'<span aria-hidden="true"></span></summary><p>'+a+'</p></details>').join('')}</div></div></section>
+    <section class="closing"><div class="closing-stripes" aria-hidden="true"></div><div class="shell closing-inner reveal"><div><span class="section-label"><i></i>Comparison workspace</span><h2>Bring your <em>own wallets.</em></h2></div><a class="btn closing-btn" href="#compare">Open Compare</a></div></section>`;
+  }
+
+  function drawdownChapter({owners, formatDate, shortMoney, pct}, signal) {
+    const stage = document.querySelector('[data-risk-graphic]');
+    const series = model.compare(...owners,'week');
+    if (!series) { stage.textContent='The seven-day comparison has insufficient overlapping history.';return ()=>{}; }
+    const steps = [...document.querySelectorAll('[data-step]')];
+    const phaseButtons = [...document.querySelectorAll('[data-phase]')];
+    const walletButtons = [...document.querySelectorAll('[data-risk-wallet]')];
+    let phase = 0, milestones, coordinates, data, lastScroll = window.scrollY, manualPhase = false;
+    function setPhase(index) {
+      phase = index;
+      const [time, balance] = milestones[index];
+      const [cx,cy] = coordinates(time,balance);
+      stage.querySelector('.focus-dot').setAttribute('cx',cx);
+      stage.querySelector('.focus-dot').setAttribute('cy',cy);
+      stage.querySelector('.focus-guide').setAttribute('x1',cx);
+      stage.querySelector('.focus-guide').setAttribute('x2',cx);
+      stage.querySelector('.risk-value').textContent = shortMoney(balance);
+      stage.querySelector('.risk-when').textContent = ['Peak','Trough','Finish'][index]+' · '+formatDate(time,true)+' UTC';
+      steps.forEach((s,i)=>s.classList.toggle('active',i===index));
+      phaseButtons.forEach((s,i)=>s.setAttribute('aria-pressed',String(i===index)));
+    }
+    function updateWallet(index) {
+      chosenWallet = index;
+      data = series[index];
+      const pts=data.points;
+      let high=pts[0], peak=high, trough=high, worst=0;
+      for (const point of pts) {
+        if (point[1]>high[1]) high=point;
+        const drop=point[1]/high[1]-1;
+        if (drop<worst) { worst=drop;peak=high;trough=point; }
+      }
+      milestones=[peak,trough,pts.at(-1)];
+      const lo=Math.min(...pts.map(p=>p[1])), hi=Math.max(...pts.map(p=>p[1]));
+      coordinates=(t,v)=>[10+480*(t-pts[0][0])/(pts.at(-1)[0]-pts[0][0]),136-111*(v-lo)/(hi-lo||1)];
+      const points=pts.map(([t,v])=>coordinates(t,v).map(n=>n.toFixed(1)).join(',')).join(' ');
+      const px=coordinates(...peak)[0], tx=coordinates(...trough)[0];
+      stage.innerHTML=`<div class="risk-readout"><strong class="risk-value"></strong><span class="risk-when"></span></div>
+        <svg class="risk-plot" viewBox="0 0 500 157" role="img" aria-label="Seven-day wallet balance with the largest drawdown interval highlighted"><defs><pattern id="risk-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#ff8961" opacity=".25"/></pattern></defs>
+        <path d="M10 26H490M10 63H490M10 100H490M10 137H490" stroke="#414842" stroke-dasharray="3 5"/>
+        <rect x="${px}" y="12" width="${Math.max(0,tx-px)}" height="126" fill="url(#risk-hatch)"/>
+        <polyline points="${points}" stroke="#ff916a" fill="none" stroke-linejoin="round" stroke-width="2.8"/>
+        <line class="focus-guide" y1="12" y2="140" stroke="#f3e9ce" stroke-dasharray="2 4"/><circle class="focus-dot" r="5.5" fill="#fff1d9" stroke="#171c18" stroke-width="2"/></svg>`;
+      const values=[shortMoney(peak[1])+' at the peak',pct(worst)+' maximum drawdown',shortMoney(data.balance)+' at the finish'];
+      steps.forEach((s,i)=>s.querySelector('strong').textContent=values[i]);
+      walletButtons.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)));
+      setPhase(phase);
+    }
+    walletButtons.forEach((btn,i)=>btn.addEventListener('click',()=>updateWallet(i),{signal}));
+    phaseButtons.forEach((btn,i)=>btn.addEventListener('click',()=>{manualPhase=true;setPhase(i);},{signal}));
+    const resumeScroll = () => {manualPhase=false;};
+    window.addEventListener('wheel',resumeScroll,{passive:true,signal});
+    window.addEventListener('touchmove',resumeScroll,{passive:true,signal});
+    window.addEventListener('keydown',e=>{
+      if(['PageDown','PageUp','Home','End','ArrowUp','ArrowDown',' '].includes(e.key) && !e.target.closest('input,button,select,summary'))resumeScroll();
+    },{signal});
+    updateWallet(chosenWallet);
+    return () => {
+      if (manualPhase || Math.abs(window.scrollY-lastScroll)<5) return;
+      lastScroll=window.scrollY;
+      if (!canMove()) return;
+      let target=window.innerHeight*.52;
+      if(window.innerWidth<820){
+        const panelBottom=stage.closest('.risk-panel').getBoundingClientRect().bottom;
+        target=panelBottom+Math.max(25,(window.innerHeight-panelBottom)*.45);
+      }
+      const bounds=steps.map(s=>s.getBoundingClientRect());
+      if(bounds[0].top>target || bounds.at(-1).bottom<target)return;
+      const next=bounds.findIndex(s=>s.bottom>=target);
+      if(next>=0 && next!==phase)setPhase(next);
+    };
+  }
+
+  function mount({ chart, period, formatDate, shortMoney, pct, seek }) {
+    const abort=new AbortController(), signal=abort.signal;
+    const hero=document.querySelector('.opening'), toggle=hero.querySelector('[data-motion]');
+    const progress=document.querySelector('.reading-progress');
+    let effectFrame=0, playFrame=0, observer, replayObserver, playing=false, pos=1;
+    const first=!entered;
+    if(first && canMove() && (!location.hash||location.hash==='#overview')) {
+      root.classList.add('studio-enter');
+      setTimeout(()=>root.classList.remove('studio-enter'),1500);
+    }
+    entered=true;
+    const drawRisk=drawdownChapter({owners:chart.owners,formatDate,shortMoney,pct},signal);
+    const controls=document.querySelector('.transport');
+    let playButton, scrub, date, start, end;
+    if(controls){
+      playButton=controls.querySelector('[data-play]');scrub=controls.querySelector('input');date=controls.querySelector('output');
+      const points=chart.stats[0].points;start=points[0][0];end=points.at(-1)[0];
+    }
+    function position(value) {
+      pos=value;seek(pos);
+      const time=start+(end-start)*pos;
+      scrub.value=String(Math.round(pos*1000));
+      date.textContent=formatDate(time,true)+' UTC';
+      scrub.setAttribute('aria-valuetext',date.textContent);
+      document.querySelectorAll('.replay-instrument .legend-item strong').forEach((el,i)=>el.textContent=shortMoney(model.valueAt(chart.stats[i].points,time)));
+    }
+    function stop(){
+      cancelAnimationFrame(playFrame);playing=false;
+      if(playButton){playButton.textContent='Play replay';playButton.setAttribute('aria-label','Play historical replay');}
+    }
+    if (controls) {
+      position(1);
+      function play(duration) {
+        if(pos>=1)position(0);
+        const from=performance.now()-pos*duration;
+        playing=true;playButton.textContent='Pause';playButton.setAttribute('aria-label','Pause historical replay');
+        function tick(now){position(Math.min(1,(now-from)/duration));if(pos<1)playFrame=requestAnimationFrame(tick);else stop();}
+        playFrame=requestAnimationFrame(tick);
+      }
+      scrub.addEventListener('input',()=>{revealedReplay=true;stop();position(Number(scrub.value)/1000);},{signal});
+      playButton.addEventListener('click',()=>{
+        revealedReplay=true;
+        if(playing)stop();else play(9000);
+      },{signal});
+      if (!revealedReplay && canMove() && window.IntersectionObserver) {
+        replayObserver=new IntersectionObserver(([entry])=>{
+          if(!entry.isIntersecting)return;
+          replayObserver.disconnect();
+          if(!revealedReplay && canMove() && !document.hidden){revealedReplay=true;play(1750);}
+        },{threshold:.65});
+        replayObserver.observe(document.querySelector('.replay-instrument'));
+      }
+    }
+    const updateMotion=()=>{
+      toggle.textContent=canMove()?'Pause motion':'Motion paused';
+      toggle.setAttribute('aria-label',canMove()?'Pause decorative motion':'Resume decorative motion');
+      toggle.setAttribute('aria-pressed',String(!canMove()));
+      toggle.disabled=motionQuery.matches;
+      if(!canMove()){hero.style.removeProperty('--drift');hero.style.removeProperty('--tilt');stop();}
+    };
+    updateMotion();
+    toggle.addEventListener('click',()=>{
+      motionOff=!motionOff;try {localStorage.setItem('pairform.motion',motionOff?'off':'on');} catch {}
+      applyPreference();updateMotion();schedule();
+    },{signal});
+    document.addEventListener('pairform-motion',updateMotion,{signal});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();},{signal});
+    const revealed=[...document.querySelectorAll('.reveal')];
+    if(window.IntersectionObserver && canMove()){
+      observer=new IntersectionObserver(items=>items.forEach(item=>{
+        if(item.isIntersecting){item.target.classList.add('seen');observer.unobserve(item.target);}
+      }),{threshold:.08});
+      for(const el of revealed){
+        if(el.getBoundingClientRect().top<innerHeight)el.classList.add('seen');
+        else{el.classList.add('waiting');observer.observe(el);}
+      }
+    }
+    const closing=document.querySelector('.closing');
+    function update(){
+      effectFrame=0;
+      const height=document.documentElement.scrollHeight-window.innerHeight;
+      progress.style.transform='scaleX('+Math.min(1,height>0?scrollY/height:0)+')';
+      if(canMove()&&scrollY<hero.offsetHeight+100)hero.style.setProperty('--drift',Math.min(48,Math.max(0,scrollY*.12))+'px');
+      const distance=innerHeight-closing.getBoundingClientRect().top;
+      if(canMove()&&distance>0)closing.style.setProperty('--stripe-shift',Math.min(52,distance*.07)+'px');
+      drawRisk();
+    }
+    function schedule(){if(!effectFrame)effectFrame=requestAnimationFrame(update);}
+    window.addEventListener('scroll',schedule,{passive:true,signal});
+    window.addEventListener('resize',schedule,{passive:true,signal});
+    hero.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&canMove())hero.style.setProperty('--tilt',((e.clientX/innerWidth-.5)*12).toFixed(2)+'px');},{passive:true,signal});
+    hero.addEventListener('pointerleave',()=>hero.style.removeProperty('--tilt'),{signal});
+    update();
+    clean=()=>{stop();abort.abort();observer?.disconnect();replayObserver?.disconnect();cancelAnimationFrame(effectFrame);progress.style.removeProperty('transform');};
+  }
+  return {page,mount,unmount(){clean();clean=()=>{};}};
+})();

@@ -11,6 +11,7 @@
   let pair = [...initialPair], drafts = [...initialPair], period = 'week';
   let watchlist = [], requestId = 0, busy = false, message = '', feedback = '', noticeTimer;
   let chartObserver, chartDraw;
+  let replayPosition = 1;
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
   const shortMoney = n => money.format(n);
   const pct = value => (value > .000049 ? '+' : '') + (Math.abs(value) < .000049 ? 0 : value * 100).toFixed(2) + '%';
@@ -71,7 +72,11 @@
   }
   function home() {
     const owners = initialPair.map(getRecord), stats = model.compare(...owners,period);
-    main.innerHTML = '<section class="hero"><div class="hero-copy"><div class="eyebrow">Hyperliquid wallet research</div><h1>Compare traders,<em>side by side.</em></h1><p>Put two public wallets on the same starting balance. See how their returns and drawdowns compare before you follow.</p><div class="actions"><a class="btn primary" href="#compare">'+icon('compare')+'Compare wallets</a><button class="btn secondary" type="button" data-action="browse">Explore wallets</button></div><div class="network-note">'+icon('shield')+'Read-only · No wallet connection needed</div></div>'+chartMarkup(owners,stats)+'</section><section class="directory" id="directory" tabindex="-1"><div class="section-head"><div><h2>Wallet directory</h2><p>Explore public vaults or save one to your watchlist.</p></div><span class="micro">7-day estimated returns</span></div><div class="wallet-grid">'+featured.map(r=>walletCard(getRecord(r.address))).join('')+'</div></section>';
+    const wallets = featured.map(r => getRecord(r.address));
+    main.innerHTML = PairformLanding.page({
+      wallets, owners, stats, chart: chartMarkup(owners,stats),
+      cards: wallets.map(walletCard).join(''), pct, escape
+    });
     return {owners,stats};
   }
   function controls() {
@@ -93,14 +98,23 @@
     main.innerHTML = '<section class="workspace"><div class="eyebrow">Saved research</div><div class="page-head"><div><h1>Your watchlist</h1><p class="lead">Wallets saved in this browser.</p></div><a class="btn secondary" href="#compare">'+icon('compare')+'Compare wallets</a></div>'+(watchlist.length?'<div class="section-head"><span class="micro">7-day estimated returns</span></div><div class="wallet-grid">'+watchlist.map(a=>walletCard(getRecord(a))).join('')+'</div>':'<div class="empty"><h2>Your watchlist is empty</h2><p>Bookmark a wallet in the directory or save one after comparing its performance.</p><button class="btn primary" data-action="browse">Explore wallets</button></div>')+'</section>';
   }
   function render() {
+    PairformLanding.unmount();
     chartObserver?.disconnect();
     chartDraw = null;
     const view = currentView();
+    document.body.dataset.view = view;
+    replayPosition = 1;
     document.title = ({overview:'Wallet research',compare:'Compare wallets',watchlist:'Your watchlist'})[view]+' — Pairform';
     document.querySelectorAll('nav a').forEach(el=>el.getAttribute('href')==='#'+view?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current'));
     document.getElementById('nav-count').textContent = watchlist.length;
     const chart = view==='overview'?home():view==='compare'?comparison():watch();
     chartDraw = preparePlot(chart);
+    if (view === 'overview') {
+      PairformLanding.mount({ chart, period, formatDate, shortMoney, pct, seek(value) {
+        replayPosition = value;
+        chartDraw?.();
+      } });
+    }
     const drawAll = () => {
       chartDraw?.();
       main.querySelectorAll('[data-spark]').forEach(canvas=>drawSpark(canvas,model.series(getRecord(canvas.dataset.spark),'week')));
@@ -166,15 +180,17 @@
       ctx.textAlign='left';ctx.setLineDash([]);
       const colors=['#ff906d','#a2debf'];
       stats.forEach((s,i)=>{
-        path(ctx,s.points,x,y);
-        const last=s.points.at(-1);
+        const cutoff = start + (end - start) * replayPosition;
+        const visible = replayPosition === 1 ? s.points : s.points.filter(([t]) => t <= cutoff);
+        const last = visible.at(-1);
+        path(ctx,visible,x,y);
         ctx.lineTo(x(last[0]),bottom);ctx.lineTo(left,bottom);ctx.closePath();
         const fade=ctx.createLinearGradient(0,top,0,bottom);fade.addColorStop(0,i?'#a2debf22':'#ff906d23');fade.addColorStop(1,'#ffffff00');ctx.fillStyle=fade;ctx.fill();
-        path(ctx,s.points,x,y);ctx.strokeStyle=colors[i];ctx.lineWidth=2.6;ctx.lineJoin='round';ctx.stroke();
+        path(ctx,visible,x,y);ctx.strokeStyle=colors[i];ctx.lineWidth=2.6;ctx.lineJoin='round';ctx.stroke();
         ctx.beginPath();ctx.arc(x(last[0]),y(last[1]),3.3,0,Math.PI*2);ctx.fillStyle=colors[i];ctx.fill();
       });
       if(fraction===null){tip.hidden=true;return;}
-      const time=start+(end-start)*fraction,cx=x(time);
+      const time=start+(end-start)*Math.min(fraction,replayPosition),cx=x(time);
       ctx.beginPath();ctx.strokeStyle='#c9cec6';ctx.lineWidth=1;ctx.moveTo(cx,top);ctx.lineTo(cx,bottom);ctx.stroke();
       tip.textContent=[formatDate(time,true)+' UTC',...stats.map((s,i)=>owners[i].name+' '+shortMoney(model.valueAt(s.points,time)))].join('\n');
       tip.hidden=false;tip.style.left=Math.max(0,Math.min(cx+8,w-tip.offsetWidth))+'px';
@@ -252,7 +268,22 @@
   });
   main.addEventListener('input',e=>{if(e.target.matches('[data-input]')){drafts[Number(e.target.dataset.input)]=e.target.value;invalidateRequest();}});
   main.addEventListener('submit',e=>{if(e.target.id==='compare-form'){e.preventDefault();if(!busy)loadPair();}});
-  window.addEventListener('hashchange',()=>{requestId++;if(busy)feedback='';busy=false;render();if(location.hash==='#directory'){const dir=document.getElementById('directory');dir.focus({preventScroll:true});dir.scrollIntoView();}else{main.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}});
+  function visitSection() {
+    const id = location.hash.slice(1);
+    const section = ['directory','replay','risk'].includes(id) && document.getElementById(id);
+    if (section) {
+      section.focus({preventScroll:true});
+      section.scrollIntoView();
+    } else {
+      main.focus({preventScroll:true});
+      window.scrollTo({top:0,behavior:'instant'});
+    }
+  }
+  window.addEventListener('hashchange',()=>{
+    requestId++;if(busy)feedback='';busy=false;
+    if (document.body.dataset.view !== currentView()) render();
+    visitSection();
+  });
   render();
-  if(location.hash==='#directory')document.getElementById('directory')?.scrollIntoView();
+  if (['#directory','#replay','#risk'].includes(location.hash)) visitSection();
 })();

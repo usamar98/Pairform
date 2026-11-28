@@ -3,17 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f7ef">
+  <meta name="theme-color" content="#141615">
   <meta name="description" content="Compare public Hyperliquid trading wallets, explore their performance on the same starting balance, and save wallets to your watchlist.">
   <title>Pairform — Hyperliquid wallet research</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/dm-sans.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="landing.css">
   <script defer src="snapshot.js"></script>
   <script defer src="performance.js"></script>
+  <script defer src="landing.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
+  <div class="entry-shutter" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="reading-progress" aria-hidden="true"></div>
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar"><div class="shell top-inner">
     <a class="brand" href="#overview" aria-label="Pairform overview"><img src="mark.svg" alt="" width="36" height="36">Pairform</a>
