@@ -120,6 +120,18 @@ body[data-view=overview] .top-help:hover {background:#2c302b}
 body[data-view=overview] footer {background:#171d18;color:#dbe3d9;border-color:#384033}
 body[data-view=overview] .foot,body[data-view=overview] .foot .brand {color:#dee3d8}
 body[data-view=overview] footer .text-btn:hover{background:#30392f}
+.footer-social {
+  display:inline-grid;
+  place-items:center;
+  flex:0 0 36px;
+  height:36px;
+  border-radius:5px;
+}
+.footer-social:hover {background:color-mix(in srgb,currentColor 12%,transparent)}
+@media (max-width:360px) {
+  .foot {column-gap:4px}
+  .foot .text-btn {padding-inline:4px}
+}
 .reveal.waiting:not(.seen) {opacity:0;transform:translateY(24px)}
 .reveal.waiting {transition:opacity .6s ease-out,transform .7s cubic-bezier(.2,.75,.2,1)}
 :root.motion-off {scroll-behavior:auto}
