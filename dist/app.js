@@ -104,7 +104,7 @@
     const view = currentView();
     document.body.dataset.view = view;
     replayPosition = 1;
-    document.title = 'Pairform — '+({overview:'Trader Tokens on HyperEVM',compare:'Compare Two Traders',watchlist:'Saved Wallets'})[view];
+    document.title = 'Imprint — '+({overview:'Trader Tokens on HyperEVM',compare:'Compare Two Traders',watchlist:'Saved Wallets'})[view];
     document.querySelectorAll('nav a').forEach(el=>el.getAttribute('href')==='#'+view?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current'));
     document.getElementById('nav-count').textContent = watchlist.length;
     const chart = view==='overview'?home():view==='compare'?comparison():watch();

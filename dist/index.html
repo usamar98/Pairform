@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#141615">
   <meta name="description" content="Discover Hyperliquid traders, compare wallet histories, and create a fixed-supply token that records your chosen trader’s address on HyperEVM.">
-  <title>Pairform — Trader Tokens on HyperEVM</title>
-  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <title>Imprint — Trader Tokens on HyperEVM</title>
+  <link rel="icon" href="imprint-logo.png" type="image/png" sizes="500x500">
+  <link rel="apple-touch-icon" href="imprint-logo.png">
   <link rel="preload" href="fonts/dm-sans.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="landing.css">
@@ -21,17 +22,17 @@
   <div class="reading-progress" aria-hidden="true"></div>
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar"><div class="shell top-inner">
-    <a class="brand" href="#overview" aria-label="Pairform overview"><img src="mark.svg" alt="" width="36" height="36">Pairform</a>
+    <a class="brand" href="#overview" aria-label="Imprint overview"><img src="imprint-logo.png" alt="" width="36" height="36">Imprint</a>
     <nav aria-label="Main navigation"><a href="#overview">Home</a><a href="https://pairform-dapp.vercel.app/#traders">Traders</a><a href="#watchlist" title="Wallets saved in this browser">Saved <span id="nav-count">0</span></a></nav>
     <button class="top-help" type="button" data-action="method"><span aria-hidden="true">?</span> How it works</button>
   </div></header>
   <main id="main" class="shell" tabindex="-1"></main>
-  <noscript>Pairform helps you discover Hyperliquid traders and create tokens linked to their wallets. Enable JavaScript to replay wallet histories or <a href="https://pairform-dapp.vercel.app/#traders">explore the trader directory</a>.</noscript>
-  <footer><div class="shell foot"><a class="brand small" href="#overview"><img src="mark.svg" alt="" width="26" height="26">Pairform</a><span>Trader tokens on HyperEVM</span><button type="button" class="text-btn" data-action="method">Data &amp; methodology</button></div></footer>
-  <dialog id="method" aria-labelledby="method-title"><div class="dialog-head"><span class="kicker">Pairform guide</span><button type="button" class="icon-button" data-action="close" aria-label="Close guide">×</button></div>
+  <noscript>Imprint helps you discover Hyperliquid traders and create tokens linked to their wallets. Enable JavaScript to replay wallet histories or <a href="https://pairform-dapp.vercel.app/#traders">explore the trader directory</a>.</noscript>
+  <footer><div class="shell foot"><a class="brand small" href="#overview"><img src="imprint-logo.png" alt="" width="26" height="26">Imprint</a><span>Trader tokens on HyperEVM</span><button type="button" class="text-btn" data-action="method">Data &amp; methodology</button></div></footer>
+  <dialog id="method" aria-labelledby="method-title"><div class="dialog-head"><span class="kicker">Imprint guide</span><button type="button" class="icon-button" data-action="close" aria-label="Close guide">×</button></div>
     <h2 id="method-title">What links a token to a trader?</h2>
-    <p>In <a class="source-link" href="https://pairform-dapp.vercel.app/#tokenize">Pairform Token Studio</a>, you choose a public trader address and a fixed token supply. The contract records that address and sends the supply to your wallet. The trader keeps control of their positions and profits. Holding the token gives you no claim on either.</p>
-    <h3>How a performance-backed token would work</h3><p>A vault would use its own capital to hold the trader’s positions in proportion. Its net asset value would be the value of those assets after liabilities. A holder could redeem shares for their portion of that value. This model explains the strategy examples on this site. Pairform currently issues fixed-supply tokens with a wallet reference.</p>
+    <p>In the <a class="source-link" href="https://pairform-dapp.vercel.app/#legacy-studio">Reference Token Studio</a>, you choose a public trader address and a fixed token supply. The contract records that address and sends the supply to your wallet. The trader keeps control of their positions and profits. Holding the token gives you no claim on either.</p>
+    <h3>How a performance-backed token would work</h3><p>A vault would use its own capital to hold the trader’s positions in proportion. Its net asset value would be the value of those assets after liabilities. A holder could redeem shares for their portion of that value. This model explains the strategy examples on this site. The Reference Token Studio issues fixed-supply tokens with a wallet reference.</p>
     <h3>How the wallet replay is calculated</h3><p>Both histories start at a hypothetical $1,000. For each interval we divide the wallet’s change in trading profit or loss by its previous account value, then compound those returns. Transfers within an interval can affect the estimate.</p>
     <p>The strategy chart uses those same histories. Inverse flips the first wallet’s dollar change. Pair subtracts half the second wallet’s change from half the first. Basket adds the two halves. The multiple scales that result. These gross examples use fixed opening weights and exclude trading costs, borrowing costs and liquidation.</p>
     <p>The featured wallets use dated Hyperliquid snapshots. Choose Replay on a wallet card and then Load latest to refresh its history. The full <a class="source-link" href="https://pairform-dapp.vercel.app/#compare">trader comparison</a> also shows each wallet’s equity and trading profit or loss in dollars.</p>
